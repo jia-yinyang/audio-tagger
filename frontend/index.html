@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aurora Audio Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Poppins:wght@300;400;500;600;700&family=Montserrat:wght@300;400;500;600;700&family=Quicksand:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div id="drop-overlay" class="drop-overlay hidden">
+        <div class="drop-msg">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <p>Drop audio files to add to workspace</p>
+        </div>
+    </div>
+
+    <div class="background-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <div class="settings-widget">
+        <button id="settings-btn" class="settings-btn" title="Appearance Settings">
+            <i class="fa-solid fa-sliders"></i>
+        </button>
+        <div id="settings-panel" class="settings-panel hidden">
+            <h3><i class="fa-solid fa-palette"></i> Customize Design</h3>
+            <div class="settings-section">
+                <label>Accent Colors</label>
+                <div class="theme-presets">
+                    <button class="theme-preset active" data-theme="aurora" style="background: linear-gradient(135deg, #6366f1, #ec4899);" title="Aurora (Default)"></button>
+                    <button class="theme-preset" data-theme="forest" style="background: linear-gradient(135deg, #10b981, #06b6d4);" title="Forest Mint"></button>
+                    <button class="theme-preset" data-theme="ember" style="background: linear-gradient(135deg, #f97316, #ef4444);" title="Volcanic Ember"></button>
+                    <button class="theme-preset" data-theme="neon" style="background: linear-gradient(135deg, #00f2fe, #4facfe);" title="Midnight Cyan"></button>
+                    <button class="theme-preset" data-theme="lavender" style="background: linear-gradient(135deg, #8b5cf6, #f59e0b);" title="Lavender Gold"></button>
+                    <button class="theme-preset" data-theme="rose" style="background: linear-gradient(135deg, #f43f5e, #fb923c);" title="Sunset Rose"></button>
+                    <button class="theme-preset" data-theme="ocean" style="background: linear-gradient(135deg, #0ea5e9, #2dd4bf);" title="Ocean Breeze"></button>
+                    <button class="theme-preset" data-theme="amethyst" style="background: linear-gradient(135deg, #a855f7, #ec4899);" title="Amethyst Dream"></button>
+                    <button class="theme-preset" data-theme="cyberpunk" style="background: linear-gradient(135deg, #fde047, #db2777);" title="Cyberpunk Night"></button>
+                    <button class="theme-preset" data-theme="monochrome" style="background: linear-gradient(135deg, #9ca3af, #4b5563);" title="Monochrome Slate"></button>
+                </div>
+                <div class="custom-color-pickers">
+                    <div class="color-picker-wrapper">
+                        <span>Primary</span>
+                        <input type="color" id="primary-color-picker" value="#6366f1">
+                    </div>
+                    <div class="color-picker-wrapper">
+                        <span>Accent</span>
+                        <input type="color" id="accent-color-picker" value="#ec4899">
+                    </div>
+                </div>
+            </div>
+            <div class="settings-section">
+                <label for="font-select">Workspace Font</label>
+                <select id="font-select" class="glass-input">
+                    <option value="Inter">Inter (Sans)</option>
+                    <option value="Outfit">Outfit (Geometric)</option>
+                    <option value="Poppins">Poppins (Friendly)</option>
+                    <option value="Fira Code">Fira Code (Technical)</option>
+                    <option value="Playfair Display">Playfair Display (Serif)</option>
+                    <option value="Montserrat">Montserrat (Modern)</option>
+                    <option value="Quicksand">Quicksand (Rounded)</option>
+                    <option value="Space Grotesk">Space Grotesk (Tech)</option>
+                    <option value="Lora">Lora (Elegant)</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="container glass-panel">
+        <header>
+            <h1><i class="fa-solid fa-compact-disc"></i> Aurora Audio Studio</h1>
+            <p>Premium Audio Tagging & Conversion Engine</p>
+        </header>
+
+        <nav class="tabs">
+            <button class="tab-btn active" data-target="view-batch">
+                <i class="fa-solid fa-layer-group"></i> Batch Tagger
+            </button>
+            <button class="tab-btn" data-target="view-individual">
+                <i class="fa-solid fa-music"></i> Individual Tagger
+            </button>
+            <button class="tab-btn" data-target="view-web">
+                <i class="fa-solid fa-globe"></i> Web Downloader
+            </button>
+        </nav>
+
+        <main class="main-content">
+            
+            <!-- Loading Spinner -->
+            <div id="loader" class="loader hidden">
+                <div class="spinner"></div>
+                <p>Loading files...</p>
+            </div>
+
+            <!-- VIEW: Batch Tagger -->
+            <div id="view-batch" class="view-section active">
+                <div class="workspace-grid">
+                    
+                    <!-- Left Section: Large Area for Drag & Drop / Selected Files List -->
+                    <div class="songs-panel glass-card" style="position: relative; min-height: 450px; display: flex; flex-direction: column;">
+                        <!-- Persistent Header for Batch Importer -->
+                        <div class="panel-header-with-actions" style="margin-bottom: 1rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 0.75rem; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;">
+                            <div style="display: flex; gap: 0.75rem; align-items: center;">
+                                <h2 style="font-size: 1.2rem; margin: 0;"><i class="fa-solid fa-layer-group"></i> Batch Importer</h2>
+                                <span id="track-count-batch" class="badge">0</span>
+                            </div>
+                            <div style="display: flex; gap: 0.5rem; align-items: center; margin-right: 3.5rem;">
+                                <button id="native-import-btn-batch" class="btn btn-primary hidden" style="padding: 0.4rem 0.75rem; font-size: 0.8rem; background: linear-gradient(135deg, #0284c7, #0369a1); border: none;" title="Use Native System File Picker">
+                                    <i class="fa-solid fa-folder-open"></i> Native Import
+                                </button>
+                                <button id="auto-number-btn-batch" class="btn btn-primary hidden" style="padding: 0.4rem 0.75rem; font-size: 0.8rem;">
+                                    <i class="fa-solid fa-list-ol"></i> Auto-Number
+                                </button>
+                                <button id="clear-files-btn-batch" class="btn btn-danger hidden" style="padding: 0.4rem 0.75rem; font-size: 0.8rem;">
+                                    <i class="fa-solid fa-trash-can"></i> Clear
+                                </button>
+                            </div>
+                        </div>
+                        <button id="import-btn-batch" class="btn-icon-plus" title="Import Files (Direct Path)">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                        </button>
+
+                        <!-- Drag/Drop Empty State (Visible by default) -->
+                        <div id="batch-empty-state" class="empty-workspace-dropzone" style="flex: 1;">
+                            <i class="fa-solid fa-cloud-arrow-down"></i>
+                            <h3>Drag & Drop Audio Files Here</h3>
+                            <p>or click this area to browse and load files from your local folders</p>
+                        </div>
+
+                        <!-- Selected Songs List Workspace (Hidden when empty) -->
+                        <div id="batch-workspace-content" class="hidden" style="flex: 1; display: flex; flex-direction: column; overflow: hidden;">
+                            <div class="songs-list" id="songs-list-batch" style="flex: 1; overflow-y: auto;">
+                                <!-- JS inserts simplified track cards here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Draggable Resizer -->
+                    <div class="resizer" id="batch-resizer" title="Drag to resize panels">
+                        <i class="fa-solid fa-grip-lines-vertical"></i>
+                    </div>
+
+                    <!-- Right Section: Batch Metadata & Download Options -->
+                    <div class="bulk-panel glass-card">
+                        <div class="panel-header-with-actions">
+                            <h2 style="font-size: 1.2rem; margin: 0;"><i class="fa-solid fa-sliders"></i> Batch Options</h2>
+                        </div>
+                        
+                        <div style="flex: 1; overflow-y: auto; padding-right: 0.25rem;">
+                            <!-- Cover Art Upload -->
+                            <div class="cover-upload-area" id="cover-upload-area">
+                                <input type="file" id="cover-input" accept="image/jpeg, image/png" class="hidden">
+                                <div class="cover-preview" id="cover-preview">
+                                    <i class="fa-regular fa-image"></i>
+                                    <span>Click or Drop Cover Art</span>
+                                </div>
+                            </div>
+
+                            <!-- Metadata Inputs -->
+                            <div class="input-group">
+                                <label for="bulk-album">Album Name</label>
+                                <input type="text" id="bulk-album" class="glass-input" placeholder="e.g. Midnight City">
+                            </div>
+
+                            <div class="input-group">
+                                <label for="bulk-artist">Artist</label>
+                                <input type="text" id="bulk-artist" class="glass-input" placeholder="e.g. The Midnight">
+                            </div>
+
+                            <div class="input-group">
+                                <label for="bulk-year">Year / Date</label>
+                                <input type="text" id="bulk-year" class="glass-input" placeholder="e.g. 2024">
+                            </div>
+
+                            <hr style="border: 0; border-top: 1px solid var(--glass-border); margin: 1.25rem 0;">
+
+                            <!-- Download Settings -->
+                            <h3 style="font-size: 0.95rem; font-weight: 600; margin-bottom: 1rem; color: var(--text-main);">Download Config</h3>
+                            
+                            <div class="input-group">
+                                <label for="output-name">Output Name / Folder</label>
+                                <input type="text" id="output-name" class="glass-input" placeholder="Aurora_Processed_Files">
+                            </div>
+
+                            <div class="input-group">
+                                <label for="output-method">Save As</label>
+                                <select id="output-method" class="glass-input">
+                                    <option value="zip">ZIP File (Browser DL)</option>
+                                    <option value="folder">Local Folder</option>
+                                </select>
+                            </div>
+
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+                                <div class="input-group">
+                                    <label for="target-format">Format</label>
+                                    <select id="target-format" class="glass-input" style="width: 100%;">
+                                        <option value="">Keep Original</option>
+                                        <option value="mp3">MP3</option>
+                                        <option value="flac">FLAC</option>
+                                        <option value="wav">WAV</option>
+                                        <option value="m4a">M4A</option>
+                                    </select>
+                                </div>
+                                <div class="input-group">
+                                    <label for="target-bitrate">Bitrate</label>
+                                    <select id="target-bitrate" class="glass-input" style="width: 100%;">
+                                        <option value="">Best/Original</option>
+                                        <option value="320k">320 kbps</option>
+                                        <option value="256k">256 kbps</option>
+                                        <option value="192k">192 kbps</option>
+                                        <option value="128k">128 kbps</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <hr style="border: 0; border-top: 1px solid var(--glass-border); margin: 1.25rem 0;">
+                            <h3 style="font-size: 0.95rem; font-weight: 600; margin-bottom: 1rem; color: var(--text-main);">Additional Metadata</h3>
+
+                            <div class="input-group">
+                                <label for="bulk-genre">Genre</label>
+                                <input type="text" id="bulk-genre" class="glass-input" placeholder="e.g. Synthwave">
+                            </div>
+
+                            <div class="input-group">
+                                <label for="bulk-comment">Comment</label>
+                                <input type="text" id="bulk-comment" class="glass-input" placeholder="e.g. Created with Aurora Studio">
+                            </div>
+
+                            <div class="input-group">
+                                <label for="bulk-album-artist">Album Artist</label>
+                                <input type="text" id="bulk-album-artist" class="glass-input" placeholder="e.g. The Midnight">
+                            </div>
+
+                            <div class="input-group">
+                                <label for="bulk-composer">Composer</label>
+                                <input type="text" id="bulk-composer" class="glass-input" placeholder="e.g. Tyler Lyle">
+                            </div>
+
+                            <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 0.75rem;">
+                                <div class="input-group">
+                                    <label for="bulk-discnumber">Disc #</label>
+                                    <input type="text" id="bulk-discnumber" class="glass-input" placeholder="e.g. 1">
+                                </div>
+                                <div class="input-group">
+                                    <label for="bulk-directory">Directory</label>
+                                    <input type="text" id="bulk-directory" class="glass-input" placeholder="C:\Downloads\Aurora_Downloads">
+                                </div>
+                            </div>
+                        </div>
+
+                        <button id="process-btn-batch" class="btn btn-accent glow-effect mt-4 process-btn">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Process & Convert
+                        </button>
+                    </div>
+
+                </div>
+            </div> <!-- End view-batch -->
+
+            <!-- VIEW: Individual Tagger -->
+            <div id="view-individual" class="view-section">
+                <div class="songs-panel glass-card" style="position: relative; min-height: 450px; display: flex; flex-direction: column;">
+                    <!-- Persistent Header for Individual Importer -->
+                    <div class="panel-header-with-actions" style="margin-bottom: 1rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 0.75rem; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;">
+                        <div style="display: flex; gap: 0.75rem; align-items: center;">
+                            <h2 style="font-size: 1.2rem; margin: 0;"><i class="fa-solid fa-music"></i> Individual Importer</h2>
+                            <span id="track-count-individual" class="badge">0</span>
+                        </div>
+                        <div style="display: flex; gap: 0.5rem; align-items: center; margin-right: 3.5rem;">
+                            <button id="native-import-btn-individual" class="btn btn-primary hidden" style="padding: 0.4rem 0.75rem; font-size: 0.8rem; background: linear-gradient(135deg, #0284c7, #0369a1); border: none;" title="Use Native System File Picker">
+                                <i class="fa-solid fa-folder-open"></i> Native Import
+                            </button>
+                            <button id="auto-number-btn" class="btn btn-primary hidden" style="padding: 0.4rem 0.75rem; font-size: 0.8rem;">
+                                <i class="fa-solid fa-list-ol"></i> Auto-Number
+                            </button>
+                            <button id="clear-files-btn-individual" class="btn btn-danger hidden" style="padding: 0.4rem 0.75rem; font-size: 0.8rem;">
+                                <i class="fa-solid fa-trash-can"></i> Clear
+                            </button>
+                            <button id="process-btn-individual" class="btn btn-accent glow-effect process-btn hidden" style="padding: 0.4rem 1.25rem; font-size: 0.85rem; width: auto; margin-left: 0.5rem;">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Process & Convert
+                            </button>
+                        </div>
+                    </div>
+                    <button id="import-btn-individual" class="btn-icon-plus" title="Import Files (Direct Path)">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    </button>
+
+                    <!-- Drag/Drop Empty State (Visible by default) -->
+                    <div id="individual-empty-state" class="empty-workspace-dropzone" style="flex: 1;">
+                        <i class="fa-solid fa-cloud-arrow-down"></i>
+                        <h3>Drag & Drop Audio Files Here</h3>
+                        <p>or click this area to browse and load files from your local folders</p>
+                    </div>
+
+                    <!-- Individual Workspace Content (Hidden when empty) -->
+                    <div id="individual-workspace-content" class="hidden" style="flex: 1; display: flex; flex-direction: column; gap: 1rem; overflow: hidden;">
+                        <!-- Sleek horizontal Download Config bar for Individual Tagger -->
+                        <div class="download-config-bar" style="flex-shrink: 0; margin-bottom: 0.5rem;">
+                            <div class="input-group" style="margin-bottom: 0;">
+                                <label for="ind-output-name">Output Name / Folder</label>
+                                <input type="text" id="ind-output-name" class="glass-input" placeholder="Aurora_Individual_Processed">
+                            </div>
+                            <div class="input-group" style="margin-bottom: 0;">
+                                <label for="ind-output-method">Save As</label>
+                                <select id="ind-output-method" class="glass-input" style="width: 100%;">
+                                    <option value="zip">ZIP File (Browser DL)</option>
+                                    <option value="folder">Local Folder</option>
+                                </select>
+                            </div>
+                            <div class="input-group" style="margin-bottom: 0;">
+                                <label for="ind-target-format">Format</label>
+                                <select id="ind-target-format" class="glass-input" style="width: 100%;">
+                                    <option value="">Keep Original</option>
+                                    <option value="mp3">MP3</option>
+                                    <option value="flac">FLAC</option>
+                                    <option value="wav">WAV</option>
+                                    <option value="m4a">M4A</option>
+                                </select>
+                            </div>
+                            <div class="input-group" style="margin-bottom: 0;">
+                                <label for="ind-target-bitrate">Bitrate</label>
+                                <select id="ind-target-bitrate" class="glass-input" style="width: 100%;">
+                                    <option value="">Best/Original</option>
+                                    <option value="320k">320 kbps</option>
+                                    <option value="256k">256 kbps</option>
+                                    <option value="192k">192 kbps</option>
+                                    <option value="128k">128 kbps</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Scrollable Cards Grid -->
+                        <div style="flex: 1; overflow: hidden; padding-bottom: 0.5rem;">
+                            <div class="songs-list" id="songs-list-individual" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 1rem; padding-right: 0.5rem; overflow-y: auto; height: 100%;">
+                                <!-- JS inserts detailed track cards here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div> <!-- End view-individual -->
+
+            <!-- VIEW: Web Downloader -->
+            <div id="view-web" class="view-section">
+                <div class="web-downloader-panel glass-card">
+                    <h2><i class="fa-brands fa-youtube"></i> Web Downloader</h2>
+                    <p class="panel-desc">Paste YouTube or SoundCloud URLs below (one per line) to download and convert them.</p>
+
+                    <textarea id="url-input" class="glass-input url-textarea" placeholder="https://www.youtube.com/watch?v=...&#10;https://soundcloud.com/..."></textarea>
+
+                    <div class="dl-controls" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="input-group" style="margin-bottom: 0;">
+                            <label for="web-output-name">Output Name / Folder</label>
+                            <input type="text" id="web-output-name" class="glass-input" placeholder="Aurora_Web_Downloads">
+                        </div>
+                        <div class="format-selector" style="display: flex; gap: 1rem;">
+                            <div class="input-group" style="flex: 1; margin-bottom: 0;">
+                                <label for="web-output-method">Save As:</label>
+                                <select id="web-output-method" class="glass-input">
+                                    <option value="zip">ZIP File (Browser DL)</option>
+                                    <option value="folder">Local Folder</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="format-selector" style="display: flex; gap: 1rem;">
+                            <div class="input-group" style="flex: 1; margin-bottom: 0;">
+                                <label for="web-target-format">Format:</label>
+                                <select id="web-target-format" class="glass-input">
+                                    <option value="mp3">MP3</option>
+                                    <option value="flac">FLAC</option>
+                                    <option value="wav">WAV</option>
+                                    <option value="m4a">M4A</option>
+                                </select>
+                            </div>
+                            <div class="input-group" style="flex: 1; margin-bottom: 0;">
+                                <label for="web-bitrate">Bitrate:</label>
+                                <select id="web-bitrate" class="glass-input">
+                                    <option value="">Best/Original</option>
+                                    <option value="320k">320 kbps</option>
+                                    <option value="256k">256 kbps</option>
+                                    <option value="192k">192 kbps</option>
+                                    <option value="128k">128 kbps</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div style="display: flex; align-items: flex-end;">
+                            <button id="download-urls-btn" class="btn btn-accent glow-effect" style="height: 42px;">
+                                <i class="fa-solid fa-cloud-arrow-down"></i> Download
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div> <!-- End view-web -->
+
+        </main>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast hidden">
+        <i class="fa-solid fa-circle-check"></i>
+        <span id="toast-msg">Process completed successfully!</span>
+    </div>
+
+    <!-- Global audio file input for native browser folder/file choosing -->
+    <input type="file" id="global-audio-file-input" multiple accept=".mp3,.flac,.wav,.m4a" class="hidden">
+
+    <script src="script.js"></script>
+</body>
+</html>

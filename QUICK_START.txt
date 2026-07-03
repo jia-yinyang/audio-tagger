@@ -1,0 +1,96 @@
+╔════════════════════════════════════════════════════════════════════════════════╗
+║                      AURORA AUDIO STUDIO - QUICK START                         ║
+╚════════════════════════════════════════════════════════════════════════════════╝
+
+📍 YOU ARE HERE: c:\Users\Caleb\.gemini\antigravity\scratch
+
+🚀 TO LAUNCH THE APP:
+
+   ┌─────────────────────────────────────────────────────────────┐
+   │  EASIEST METHOD: Double-click "Setup and Run.bat"          │
+   │                                                              │
+   │  That's it! The app will build (first time) and launch.     │
+   │  Browser opens automatically to http://127.0.0.1:8000      │
+   └─────────────────────────────────────────────────────────────┘
+
+⚙️  WHAT HAPPENS:
+
+   1st Run (2-10 minutes):
+   ✓ Python dependencies installed
+   ✓ Executable built (in Output folder)
+   ✓ Browser opens to the app
+   
+   Subsequent Runs (2 seconds):
+   ✓ Executable launches instantly
+   ✓ Browser opens to the app
+
+
+📁 FILE GUIDE:
+
+   Setup and Run.bat    ← Double-click this (RECOMMENDED)
+   run.bat             ← Launch app (after first build)
+   build.bat           ← Manual build option
+   README.md           ← Full documentation
+   
+   Output/             ← Where the .exe is created
+   └─ Aurora Audio Studio.exe
+
+
+⚡ ALTERNATIVES:
+
+   If Setup and Run.bat doesn't work:
+   
+   Option A: Use run.bat
+   ├─ First run: build.bat (then build.bat finishes)
+   └─ After that: run.bat (every time)
+   
+   Option B: PowerShell
+   ├─ First run: .\build.ps1
+   └─ To run: .\Output\"Aurora Audio Studio\"\\"Aurora Audio Studio.exe"
+
+
+✅ REQUIREMENTS:
+
+   ✓ Windows 7 or newer
+   ✓ Python 3.7+ (will auto-install dependencies)
+   ✓ Internet (for first run only)
+
+
+❓ COMMON ISSUES:
+
+   Issue: "Python is not installed"
+   Fix: Install Python from https://www.python.org/
+   → Check "Add Python to PATH" ✓
+   → Restart batch file
+   
+   Issue: Build takes forever
+   Fix: Normal! First build takes 5-15 minutes
+   → Later runs use run.bat (instant)
+   
+   Issue: Browser doesn't open
+   Fix: App is still running!
+   → Open http://127.0.0.1:8000 manually
+   
+   Issue: "Port 8000 already in use"
+   Fix: Edit run_app.py, change port=8000 to port=8001
+
+
+📦 TO SHARE THE APP:
+
+   1. Wait for first build to complete
+   2. Zip the entire Output folder
+   3. Share with others (no Python needed!)
+
+
+💾 TO MAKE CHANGES:
+
+   1. Edit frontend/ or backend/ files
+   2. Run build.bat again (builds in 5-10 min)
+   3. Run run.bat to test
+
+
+════════════════════════════════════════════════════════════════════════════════
+
+                    Ready? Double-click "Setup and Run.bat"
+
+════════════════════════════════════════════════════════════════════════════════

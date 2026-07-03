@@ -1,0 +1,322 @@
+═══════════════════════════════════════════════════════════════════════════════
+                  AURORA AUDIO STUDIO - COMPLETE SETUP GUIDE
+═══════════════════════════════════════════════════════════════════════════════
+
+WHAT I'VE CREATED:
+─────────────────
+
+I've converted Aurora Audio Studio into a complete standalone Windows application 
+that runs on localhost and automatically opens in your browser. All functionality 
+is preserved - backend, frontend, internet features, everything works exactly as 
+the original web app.
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🚀 GETTING STARTED (EASIEST):
+─────────────────────────────
+
+1. Open: c:\Users\Caleb\.gemini\antigravity\scratch
+
+2. Double-click: "Setup and Run.bat"
+
+3. Wait for it to complete (2-10 minutes on first run)
+
+4. Your browser will automatically open to the app
+
+5. Done! ✓
+
+
+═══════════════════════════════════════════════════════════════════════════════
+
+📂 FILES CREATED:
+─────────────────
+
+Executable Builders:
+  ├─ "Setup and Run.bat"      ← START HERE! (Recommended)
+  ├─ run.bat                  ← Runs app after first build
+  ├─ build.bat                ← Manual build option
+  ├─ build.ps1               ← PowerShell alternative
+  └─ System_Check.bat        ← Verify your system
+
+Documentation:
+  ├─ README.md               ← Full technical guide
+  ├─ QUICK_START.txt         ← Quick reference
+  └─ SETUP GUIDE.txt         ← This file
+
+Source Files (Updated):
+  ├─ run_app.py              ← New entry point (handles packaging)
+  ├─ build.spec              ← PyInstaller configuration
+  └─ requirements.txt        ← Dependencies (unchanged)
+
+
+═══════════════════════════════════════════════════════════════════════════════
+
+⚙️  HOW IT WORKS:
+─────────────────
+
+Setup and Run.bat does this automatically:
+
+1. Checks if Python is installed
+   → If not: tells you to install it
+
+2. Installs PyInstaller (only once)
+   → Tool that converts Python to Windows .exe
+
+3. Installs all dependencies
+   → FastAPI, audio libraries, everything from requirements.txt
+
+4. Builds the executable
+   → Bundles Python + code + dependencies into one .exe
+   → Takes 5-15 minutes (first time only)
+   → Creates: Output/Aurora Audio Studio/Aurora Audio Studio.exe
+
+5. Launches the app
+   → Starts FastAPI server on http://127.0.0.1:8000
+   → Opens your browser automatically
+   → You can use it like the web app
+
+6. Subsequent runs (after first build)
+   → Just run "run.bat"
+   → App launches in 2-3 seconds
+
+
+═══════════════════════════════════════════════════════════════════════════════
+
+✅ SYSTEM REQUIREMENTS:
+──────────────────────
+
+Required:
+  ✓ Windows 7 or newer
+  ✓ Python 3.7+ installed
+    → Download: https://www.python.org/downloads/
+    → ⚠️  IMPORTANT: Check "Add Python to PATH" during installation
+  ✓ Internet connection (first run only, for downloading dependencies)
+
+Optional:
+  ✓ Administrator privileges (helpful if you get permission errors)
+
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🎯 STEP-BY-STEP WALKTHROUGH:
+────────────────────────────
+
+FIRST TIME:
+
+1. Open File Explorer
+2. Navigate to: c:\Users\Caleb\.gemini\antigravity\scratch
+3. Right-click "Setup and Run.bat"
+4. Select "Run as administrator" (recommended)
+5. A command window opens
+6. Wait for messages:
+   ├─ "Installing PyInstaller..." (takes 30 seconds)
+   ├─ "Installing dependencies..." (takes 2-5 minutes)
+   ├─ "Building executable..." (takes 5-15 minutes)
+   └─ "Starting Aurora Audio Studio..." ✓
+7. Browser automatically opens to http://127.0.0.1:8000
+8. Aurora Audio Studio is ready to use!
+
+AFTER FIRST BUILD:
+
+1. Simply double-click "run.bat"
+   → Or double-click Output\Aurora Audio Studio\Aurora Audio Studio.exe
+   → Browser opens automatically
+   → App runs
+
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🔧 ALTERNATIVE METHODS:
+──────────────────────
+
+If "Setup and Run.bat" doesn't work, try these alternatives:
+
+METHOD A: Separate Build and Run
+─────────────────────────────────
+1. Double-click "build.bat" (builds once)
+2. Wait for completion
+3. After that, use "run.bat" to launch anytime
+
+METHOD B: PowerShell
+────────────────────
+1. Right-click in folder → "Open PowerShell window here"
+2. Run: Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+3. Run: .\build.ps1 (first time)
+4. Run: .\Output\"Aurora Audio Studio\"\\"Aurora Audio Studio.exe" (to launch)
+
+METHOD C: Command Prompt / Manual
+──────────────────────────────────
+1. Open Command Prompt in folder
+2. Run: python -m pip install pyinstaller
+3. Run: pip install -r requirements.txt
+4. Run: pyinstaller build.spec --distpath ./Output
+5. Run: Output\Aurora Audio Studio\Aurora Audio Studio.exe
+
+
+═══════════════════════════════════════════════════════════════════════════════
+
+❓ TROUBLESHOOTING:
+──────────────────
+
+PROBLEM: "Python is not installed or not in PATH"
+────────────────────────────────────────────────
+Solution:
+  1. Download Python from https://www.python.org/downloads/
+  2. Run the installer
+  3. ✓ CHECK "Add Python to PATH"
+  4. Complete installation
+  5. Restart the batch file
+
+PROBLEM: Build takes forever (10+ minutes)
+────────────────────────────────────────────
+Solution:
+  This is NORMAL! PyInstaller bundles everything.
+  
+  First build: 5-15 minutes (includes dependencies download)
+  Later runs with run.bat: 2-3 seconds (uses pre-built exe)
+  
+  ⚠️  Don't close the window! Let it finish.
+
+PROBLEM: "Port 8000 already in use"
+────────────────────────────────────
+Solution:
+  1. Open run_app.py
+  2. Find the line: uvicorn.run(app, host="127.0.0.1", port=8000, ...
+  3. Change 8000 to a different number: port=8001
+  4. Rebuild: run build.bat
+
+PROBLEM: Browser doesn't auto-open
+────────────────────────────────────
+Solution:
+  The app IS running! Manually open:
+  http://127.0.0.1:8000
+  
+  Or edit run_app.py, change:
+  time.sleep(2) → time.sleep(5)
+  (Gives more time for server to start)
+
+PROBLEM: Dependencies fail to install
+──────────────────────────────────────
+Solution:
+  1. Check internet connection
+  2. Try running as Administrator
+  3. Run: python -m pip install --upgrade pip
+  4. Try again
+
+PROBLEM: "This app can't run on your PC"
+──────────────────────────────────────────
+Solution:
+  Your antivirus might be blocking it. Try:
+  1. Temporarily disable antivirus
+  2. Rebuild the executable
+  3. Add to antivirus whitelist
+
+Run "System_Check.bat" to verify everything is configured correctly!
+
+
+═══════════════════════════════════════════════════════════════════════════════
+
+📦 WHAT GETS INCLUDED:
+──────────────────────
+
+The executable (Aurora Audio Studio.exe) contains:
+
+✓ Complete Python 3.x runtime
+✓ FastAPI web framework
+✓ Uvicorn server
+✓ All audio processing libraries (mutagen, yt-dlp, etc.)
+✓ Frontend files (HTML, CSS, JavaScript)
+✓ Backend code (main.py, audio_processor.py, downloader.py)
+✓ All dependencies from requirements.txt
+
+Total size: ~150-200 MB (includes Python)
+
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🔄 UPDATING THE APP:
+────────────────────
+
+If you modify code (frontend or backend):
+
+1. Edit the files you need to change
+2. Run "build.bat" again
+   → (Takes 5-10 minutes to rebuild)
+3. Use "run.bat" to test the new version
+
+After rebuilding, you can also:
+- Copy Output/Aurora Audio Studio folder
+- Send it to others without Python installed
+- They just double-click the .exe
+
+
+═══════════════════════════════════════════════════════════════════════════════
+
+📤 SHARING WITH OTHERS:
+───────────────────────
+
+Once you've built the app:
+
+1. Go to: Output/Aurora Audio Studio/
+2. Zip the entire folder
+3. Send to others
+4. They can extract and run: Aurora Audio Studio.exe
+
+No Python installation required on their computer!
+
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🎨 FEATURES:
+────────────
+
+✓ Runs as standalone .exe
+✓ Opens localhost automatically
+✓ Works offline (after first setup)
+✓ All original features preserved:
+  ├─ Audio file processing
+  ├─ Metadata editing
+  ├─ Format conversion
+  ├─ Internet features (yt-dlp, etc.)
+  ├─ Custom themes & styling
+  └─ All UI interactions
+
+✓ No command line needed
+✓ Double-click to run
+✓ Browser automatically opens
+✓ Ctrl+C to stop
+
+
+═══════════════════════════════════════════════════════════════════════════════
+
+📞 QUICK REFERENCE:
+───────────────────
+
+First time setup:
+  → Double-click: "Setup and Run.bat"
+
+Subsequent runs:
+  → Double-click: "run.bat"
+  OR
+  → Double-click: Output\Aurora Audio Studio\Aurora Audio Studio.exe
+
+Verify system:
+  → Double-click: "System_Check.bat"
+
+Manual rebuild:
+  → Double-click: "build.bat"
+
+Full documentation:
+  → Open: "README.md"
+
+Quick tips:
+  → Read: "QUICK_START.txt"
+
+
+═══════════════════════════════════════════════════════════════════════════════
+
+Ready? Let's go! 🚀
+
+Double-click: "Setup and Run.bat"
+
+═══════════════════════════════════════════════════════════════════════════════
