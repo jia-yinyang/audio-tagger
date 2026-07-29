@@ -203,6 +203,29 @@ document.addEventListener('DOMContentLoaded', () => {
     const webOutputMethod = document.getElementById('web-output-method');
     const webBitrate = document.getElementById('web-bitrate');
 
+    const webOverlay = document.getElementById('web-download-overlay');
+    const webDlHeaderIcon = document.getElementById('web-dl-header-icon');
+    const webDlHeaderTitle = document.getElementById('web-dl-header-title');
+    const webDlCounter = document.getElementById('web-dl-counter');
+    const webDlProgressFill = document.getElementById('web-dl-progress-fill');
+    const webDlStageText = document.getElementById('web-dl-stage-text');
+    const webDlPercentText = document.getElementById('web-dl-percent-text');
+    const webDlCurrentTitle = document.getElementById('web-dl-current-title');
+    const webDlCurrentUrl = document.getElementById('web-dl-current-url');
+    const webDlQueueList = document.getElementById('web-dl-queue-list');
+    const webDlErrorBox = document.getElementById('web-dl-error-box');
+    const webDlErrorList = document.getElementById('web-dl-error-list');
+    const webDlFooter = document.getElementById('web-dl-footer');
+    const webDlCloseBtn = document.getElementById('web-dl-close-btn');
+
+    if (webDlCloseBtn) {
+        webDlCloseBtn.addEventListener('click', () => {
+            webOverlay.classList.add('hidden');
+            downloadUrlsBtn.disabled = false;
+            downloadUrlsBtn.innerHTML = '<i class="fa-solid fa-cloud-arrow-down"></i> Download & Convert';
+        });
+    }
+
     downloadUrlsBtn.addEventListener('click', async () => {
         const text = urlInput.value.trim();
         if (!text) {
@@ -216,17 +239,135 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        const taskId = 'web_dl_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+
         downloadUrlsBtn.disabled = true;
         downloadUrlsBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Downloading...';
-        loader.classList.remove('hidden');
+        
+        // Reset overlay UI to clean initial downloading state
+        if (webDlHeaderIcon) webDlHeaderIcon.className = 'fa-solid fa-cloud-arrow-down fa-bounce text-accent';
+        if (webDlHeaderTitle) webDlHeaderTitle.innerText = 'Downloading Web Media';
+        if (webDlErrorBox) webDlErrorBox.classList.add('hidden');
+        if (webDlErrorList) webDlErrorList.innerHTML = '';
+        if (webDlFooter) webDlFooter.classList.add('hidden');
+
+        webDlCounter.innerText = `File 1 of ${urls.length}`;
+        webDlProgressFill.style.width = '0%';
+        webDlPercentText.innerText = '0%';
+        webDlStageText.innerText = 'Connecting to server...';
+        webDlCurrentTitle.innerText = urls[0];
+        webDlCurrentUrl.innerText = urls[0];
+
+        // Render initial queue list
+        webDlQueueList.innerHTML = urls.map((u, i) => `
+            <div id="dl-item-${i}" class="web-dl-queue-item ${i === 0 ? 'active' : ''}">
+                <span class="web-dl-item-title">${i + 1}. ${u}</span>
+                <span class="web-dl-item-status">
+                    ${i === 0 ? '<i class="fa-solid fa-spinner fa-spin text-accent"></i> Downloading...' : '<i class="fa-solid fa-clock text-muted"></i> Queued'}
+                </span>
+            </div>
+        `).join('');
+
+        webOverlay.classList.remove('hidden');
+
+        let encounteredErrors = [];
+
+        let pollInterval = setInterval(async () => {
+            try {
+                const res = await fetch(`/api/download-progress/${taskId}`);
+                if (!res.ok) return;
+                const data = await res.json();
+                if (data.status === 'not_found') return;
+
+                const curIdx = data.current_index || 1;
+                const total = data.total || urls.length;
+                
+                webDlCounter.innerText = `Downloading ${curIdx} of ${total}`;
+                
+                const itemPct = data.percent || 0;
+                const overallPct = Math.min(99, Math.round((((curIdx - 1) + (itemPct / 100)) / total) * 100));
+                
+                webDlProgressFill.style.width = `${overallPct}%`;
+                webDlPercentText.innerText = `${overallPct}%`;
+                
+                let stageText = 'Processing file...';
+                if (data.stage === 'downloading') stageText = `Downloading file ${curIdx} of ${total}...`;
+                else if (data.stage === 'converting') stageText = `Converting audio format (${curIdx}/${total})...`;
+                else if (data.stage === 'packaging') stageText = `Packaging files into ZIP download...`;
+                else if (data.stage === 'completed') stageText = `Download completed!`;
+                webDlStageText.innerText = stageText;
+
+                if (data.current_title) {
+                    webDlCurrentTitle.innerText = data.current_title;
+                }
+                if (data.current_url) {
+                    webDlCurrentUrl.innerText = data.current_url;
+                }
+
+                // Update queue list items & track errors
+                if (data.file_states && Array.isArray(data.file_states)) {
+                    data.file_states.forEach((f, idx) => {
+                        const el = document.getElementById(`dl-item-${idx}`);
+                        if (!el) return;
+
+                        const titleEl = el.querySelector('.web-dl-item-title');
+                        const statusEl = el.querySelector('.web-dl-item-status');
+
+                        if (f.title && titleEl) {
+                            titleEl.innerText = `${idx + 1}. ${f.title}`;
+                        }
+
+                        if (f.status === 'failed' || f.error) {
+                            el.className = 'web-dl-queue-item failed';
+                            statusEl.innerHTML = `<i class="fa-solid fa-circle-xmark" style="color: #ef4444;"></i> Failed`;
+                            
+                            const errDesc = f.error || 'Failed to download or convert';
+                            if (!encounteredErrors.some(e => e.idx === idx)) {
+                                encounteredErrors.push({ idx, title: f.title || f.url, error: errDesc });
+                            }
+                        } else if (f.status === 'completed') {
+                            el.className = 'web-dl-queue-item completed';
+                            statusEl.innerHTML = '<i class="fa-solid fa-circle-check" style="color: #10b981;"></i> Done';
+                        } else if (idx + 1 === curIdx) {
+                            el.className = 'web-dl-queue-item active';
+                            const actionLabel = data.stage === 'converting' ? 'Converting...' : 'Downloading...';
+                            statusEl.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-accent"></i> ${actionLabel}`;
+                        } else if (idx + 1 < curIdx) {
+                            el.className = 'web-dl-queue-item completed';
+                            statusEl.innerHTML = '<i class="fa-solid fa-circle-check" style="color: #10b981;"></i> Done';
+                        } else {
+                            el.className = 'web-dl-queue-item';
+                            statusEl.innerHTML = '<i class="fa-solid fa-clock text-muted"></i> Queued';
+                        }
+                    });
+                }
+
+                if (encounteredErrors.length > 0 && webDlErrorBox && webDlErrorList) {
+                    webDlErrorBox.classList.remove('hidden');
+                    webDlErrorList.innerHTML = encounteredErrors.map(e => `
+                        <div class="web-dl-error-item">
+                            <strong>${e.idx + 1}. ${e.title}:</strong> ${e.error}
+                        </div>
+                    `).join('');
+                }
+            } catch (err) {
+                console.warn('Progress poll error:', err);
+            }
+        }, 300);
+
+        let isZipResponse = false;
+        let responseError = null;
 
         try {
+            const webNoiseEq = document.getElementById('web-noise-equalizer');
             const payload = {
                 urls: urls,
                 target_format: webTargetFormat.value,
                 output_name: webOutputName.value,
                 output_method: webOutputMethod.value,
-                bitrate: webBitrate.value
+                bitrate: webBitrate.value,
+                noise_equalizer: webNoiseEq ? webNoiseEq.checked : false,
+                task_id: taskId
             };
 
             const response = await fetch('/api/download-urls', {
@@ -240,6 +381,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const contentType = response.headers.get('content-type');
             
             if (contentType && contentType.includes('application/zip')) {
+                isZipResponse = true;
                 const blob = await response.blob();
                 const url = window.URL.createObjectURL(blob);
                 const a = document.createElement('a');
@@ -252,18 +394,55 @@ document.addEventListener('DOMContentLoaded', () => {
                 a.click();
                 a.remove();
                 window.URL.revokeObjectURL(url);
-                showToast(`Success! Your downloads are ready.`);
             } else {
                 const data = await response.json();
-                showToast(data.message || 'Error downloading files', data.status === 'error');
+                if (data.status === 'error' || response.status >= 400) {
+                    responseError = data.message || 'Error downloading files';
+                }
             }
         } catch (error) {
             console.error(error);
-            showToast(`Failed to connect: ${error.message || 'Unknown error'}`, true);
+            responseError = `Failed to connect: ${error.message || 'Unknown network error'}`;
         } finally {
-            downloadUrlsBtn.disabled = false;
-            downloadUrlsBtn.innerHTML = '<i class="fa-solid fa-cloud-arrow-down"></i> Download & Convert';
-            loader.classList.add('hidden');
+            clearInterval(pollInterval);
+
+            if (responseError) {
+                encounteredErrors.push({ idx: -1, title: 'Server / Network', error: responseError });
+            }
+
+            if (encounteredErrors.length > 0) {
+                // Keep loading screen open in Error state so user can review details
+                if (webDlHeaderIcon) webDlHeaderIcon.className = 'fa-solid fa-triangle-exclamation text-danger';
+                if (webDlHeaderTitle) webDlHeaderTitle.innerText = 'Completed with Errors';
+                if (webDlCounter) webDlCounter.className = 'badge badge-danger';
+                if (webDlStageText) webDlStageText.innerText = 'Some files failed to download or convert.';
+                
+                if (webDlErrorBox && webDlErrorList) {
+                    webDlErrorBox.classList.remove('hidden');
+                    webDlErrorList.innerHTML = encounteredErrors.map(e => `
+                        <div class="web-dl-error-item">
+                            <strong>${e.idx >= 0 ? (e.idx + 1) + '. ' : ''}${e.title}:</strong> ${e.error}
+                        </div>
+                    `).join('');
+                }
+
+                if (webDlFooter) webDlFooter.classList.remove('hidden');
+                downloadUrlsBtn.disabled = false;
+                downloadUrlsBtn.innerHTML = '<i class="fa-solid fa-cloud-arrow-down"></i> Download & Convert';
+                showToast('Completed with errors. Check details on screen.', true);
+            } else {
+                // 100% Success
+                webDlProgressFill.style.width = '100%';
+                webDlPercentText.innerText = '100%';
+                webDlStageText.innerText = 'Success! Your downloads are ready.';
+                
+                setTimeout(() => {
+                    webOverlay.classList.add('hidden');
+                    downloadUrlsBtn.disabled = false;
+                    downloadUrlsBtn.innerHTML = '<i class="fa-solid fa-cloud-arrow-down"></i> Download & Convert';
+                    showToast('Success! Your downloads are ready.');
+                }, 600);
+            }
         }
     });
 
@@ -766,11 +945,19 @@ document.addEventListener('DOMContentLoaded', () => {
             batchEl.setAttribute('data-index', index);
             batchEl.style.cssText = 'flex-direction: column; align-items: stretch;';
             batchEl.innerHTML = `
-                <div style="display: flex; align-items: center; gap: 0.5rem; width: 100%;">
-                    <div class="drag-handle" title="Drag to reorder" style="color: var(--text-muted); font-size: 1rem; flex-shrink: 0; padding: 0 0.25rem;">
+                <div style="display: flex; align-items: center; gap: 0.4rem; width: 100%;">
+                    <div class="drag-handle" title="Drag to reorder" style="color: var(--text-muted); font-size: 1rem; flex-shrink: 0; padding: 0 0.2rem; cursor: grab;">
                         <i class="fa-solid fa-grip-vertical"></i>
                     </div>
-                    <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: bold; width: 28px; text-align: center; flex-shrink: 0;">${index + 1}</div>
+                    <div class="reorder-btns" style="display: flex; flex-direction: column; gap: 1px; flex-shrink: 0;">
+                        <button class="btn-reorder-up" data-index="${index}" title="Move Up" ${index === 0 ? 'disabled style="opacity:0.25; cursor:default; background:transparent; border:none; color:var(--text-muted); padding:0 2px; font-size:0.65rem;"' : 'style="background:transparent; border:none; color:var(--text-muted); padding:0 2px; font-size:0.65rem; cursor:pointer;"'}>
+                            <i class="fa-solid fa-chevron-up"></i>
+                        </button>
+                        <button class="btn-reorder-down" data-index="${index}" title="Move Down" ${index === selectedSongs.length - 1 ? 'disabled style="opacity:0.25; cursor:default; background:transparent; border:none; color:var(--text-muted); padding:0 2px; font-size:0.65rem;"' : 'style="background:transparent; border:none; color:var(--text-muted); padding:0 2px; font-size:0.65rem; cursor:pointer;"'}>
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </button>
+                    </div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: bold; width: 24px; text-align: center; flex-shrink: 0;" title="Track Index">${index + 1}</div>
                     <div class="song-icon" style="flex-shrink: 0; width: 28px; height: 28px; font-size: 0.8rem;"><i class="fa-solid fa-music"></i></div>
                     <div style="flex: 1; display: flex; align-items: center; gap: 0.5rem; min-width: 0;">
                         <input type="text" class="glass-input song-filename-input" data-index="${index}" value="${(song.custom_filename || '').replace(/"/g,'&quot;')}" placeholder="Rename File..." style="flex: 1; font-size: 0.85rem; padding: 0.35rem 0.6rem;">
@@ -865,6 +1052,39 @@ document.addEventListener('DOMContentLoaded', () => {
                 selectedSongs.splice(idx, 1);
                 renderSongs();
                 updateTrackCounts();
+            });
+        });
+
+        // Reorder Move Up & Move Down Event Listeners
+        document.querySelectorAll('.btn-reorder-up').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const idx = parseInt(e.currentTarget.getAttribute('data-index'));
+                if (!isNaN(idx) && idx > 0) {
+                    const moved = selectedSongs.splice(idx, 1)[0];
+                    selectedSongs.splice(idx - 1, 0, moved);
+                    selectedSongs.forEach((song, sIdx) => {
+                        song.track = (sIdx + 1).toString();
+                    });
+                    renderSongs();
+                    updateTrackCounts();
+                }
+            });
+        });
+
+        document.querySelectorAll('.btn-reorder-down').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const idx = parseInt(e.currentTarget.getAttribute('data-index'));
+                if (!isNaN(idx) && idx < selectedSongs.length - 1) {
+                    const moved = selectedSongs.splice(idx, 1)[0];
+                    selectedSongs.splice(idx + 1, 0, moved);
+                    selectedSongs.forEach((song, sIdx) => {
+                        song.track = (sIdx + 1).toString();
+                    });
+                    renderSongs();
+                    updateTrackCounts();
+                }
             });
         });
 
@@ -982,6 +1202,7 @@ document.addEventListener('DOMContentLoaded', () => {
         
         const autoBtnBatch = document.getElementById('auto-number-btn-batch');
         const clearBtnB = document.getElementById('clear-files-btn-batch');
+        const sortSelectB = document.getElementById('sort-select-batch');
         const autoBtnInd = document.getElementById('auto-number-btn');
         const clearBtnI = document.getElementById('clear-files-btn-individual');
         const processBtnI = document.getElementById('process-btn-individual');
@@ -995,6 +1216,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // Hide action buttons in headers when empty
             if (autoBtnBatch) autoBtnBatch.classList.add('hidden');
             if (clearBtnB) clearBtnB.classList.add('hidden');
+            if (sortSelectB) sortSelectB.classList.add('hidden');
             if (autoBtnInd) autoBtnInd.classList.add('hidden');
             if (clearBtnI) clearBtnI.classList.add('hidden');
             if (processBtnI) processBtnI.classList.add('hidden');
@@ -1007,11 +1229,54 @@ document.addEventListener('DOMContentLoaded', () => {
             // Show action buttons in headers when populated
             if (autoBtnBatch) autoBtnBatch.classList.remove('hidden');
             if (clearBtnB) clearBtnB.classList.remove('hidden');
+            if (sortSelectB) sortSelectB.classList.remove('hidden');
             if (autoBtnInd) autoBtnInd.classList.remove('hidden');
             if (clearBtnI) clearBtnI.classList.remove('hidden');
             if (processBtnI) processBtnI.classList.remove('hidden');
         }
     }
+
+    // Quick Sort dropdown handler for batch view
+    const sortSelectBatch = document.getElementById('sort-select-batch');
+    if (sortSelectBatch) {
+        sortSelectBatch.addEventListener('change', (e) => {
+            const val = e.target.value;
+            if (!val || selectedSongs.length < 2) return;
+            
+            if (val === 'name-asc') {
+                selectedSongs.sort((a, b) => {
+                    const nameA = (a.custom_filename || a.title || a.filename).toLowerCase();
+                    const nameB = (b.custom_filename || b.title || b.filename).toLowerCase();
+                    return nameA.localeCompare(nameB);
+                });
+            } else if (val === 'name-desc') {
+                selectedSongs.sort((a, b) => {
+                    const nameA = (a.custom_filename || a.title || a.filename).toLowerCase();
+                    const nameB = (b.custom_filename || b.title || b.filename).toLowerCase();
+                    return nameB.localeCompare(nameA);
+                });
+            } else if (val === 'track-asc') {
+                selectedSongs.sort((a, b) => {
+                    const trA = parseInt(a.track) || 999999;
+                    const trB = parseInt(b.track) || 999999;
+                    return trA - trB;
+                });
+            } else if (val === 'reverse') {
+                selectedSongs.reverse();
+            }
+            
+            // Re-sequence track numbers
+            selectedSongs.forEach((song, sIdx) => {
+                song.track = (sIdx + 1).toString();
+            });
+            
+            renderSongs();
+            updateTrackCounts();
+            showToast('Batch track order updated!');
+            e.target.value = ''; // Reset select placeholder
+        });
+    }
+
     // Auto-number: wire to both Individual tagger button and Batch tagger button
     function doAutoNumber() {
         if (selectedSongs.length === 0) return;
@@ -1072,18 +1337,22 @@ document.addEventListener('DOMContentLoaded', () => {
         // Check which tab/view is active
         const isBatchActive = document.getElementById('view-batch').classList.contains('active');
         
-        let outName, outMethod, targetFormatVal, bitrateVal;
+        let outName, outMethod, targetFormatVal, bitrateVal, noiseEqualizerVal;
         
         if (isBatchActive) {
             outName = document.getElementById('output-name').value;
             outMethod = document.getElementById('output-method').value;
             targetFormatVal = targetFormat.value;
             bitrateVal = document.getElementById('target-bitrate').value;
+            const bEq = document.getElementById('noise-equalizer-batch');
+            noiseEqualizerVal = bEq ? bEq.checked : false;
         } else {
             outName = document.getElementById('ind-output-name').value;
             outMethod = document.getElementById('ind-output-method').value;
             targetFormatVal = document.getElementById('ind-target-format').value;
             bitrateVal = document.getElementById('ind-target-bitrate').value;
+            const iEq = document.getElementById('ind-noise-equalizer');
+            noiseEqualizerVal = iEq ? iEq.checked : false;
         }
 
         const payload = {
@@ -1110,6 +1379,7 @@ document.addEventListener('DOMContentLoaded', () => {
             output_name: outName,
             output_method: outMethod,
             bitrate: bitrateVal,
+            noise_equalizer: noiseEqualizerVal,
             bulk_genre: isBatchActive && bulkGenre ? bulkGenre.value : "",
             bulk_comment: isBatchActive && bulkComment ? bulkComment.value : "",
             bulk_album_artist: isBatchActive && bulkAlbumArtist ? bulkAlbumArtist.value : "",

@@ -112,6 +112,13 @@
                                 <span id="track-count-batch" class="badge">0</span>
                             </div>
                             <div style="display: flex; gap: 0.5rem; align-items: center; margin-right: 3.5rem;">
+                                <select id="sort-select-batch" class="glass-input hidden" style="padding: 0.4rem 0.6rem; font-size: 0.8rem; border-radius: 8px; cursor: pointer; color: var(--text-main); background: rgba(0, 0, 0, 0.3);" title="Reorder / Quick Sort Tracks">
+                                    <option value="" disabled selected>Sort Tracks...</option>
+                                    <option value="name-asc">Sort A-Z (Title)</option>
+                                    <option value="name-desc">Sort Z-A (Title)</option>
+                                    <option value="track-asc">Sort Track # (1-9)</option>
+                                    <option value="reverse">Reverse Order</option>
+                                </select>
                                 <button id="native-import-btn-batch" class="btn btn-primary hidden" style="padding: 0.4rem 0.75rem; font-size: 0.8rem; background: linear-gradient(135deg, #0284c7, #0369a1); border: none;" title="Use Native System File Picker">
                                     <i class="fa-solid fa-folder-open"></i> Native Import
                                 </button>
@@ -218,6 +225,15 @@
                                         <option value="128k">128 kbps</option>
                                     </select>
                                 </div>
+                            </div>
+
+                            <div class="input-group" style="margin-top: 0.75rem;">
+                                <label style="display: flex; align-items: center; justify-content: space-between; cursor: pointer; user-select: none;">
+                                    <span style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: var(--text-main); font-weight: 500;">
+                                        <i class="fa-solid fa-volume-low" style="color: var(--accent);"></i> Noise Equalizer (-25% Vol)
+                                    </span>
+                                    <input type="checkbox" id="noise-equalizer-batch" class="toggle-switch">
+                                </label>
                             </div>
 
                             <hr style="border: 0; border-top: 1px solid var(--glass-border); margin: 1.25rem 0;">
@@ -333,6 +349,13 @@
                                     <option value="128k">128 kbps</option>
                                 </select>
                             </div>
+                            <div class="input-group" style="margin-bottom: 0;">
+                                <label style="font-size: 0.75rem; color: var(--text-muted); display: block; margin-bottom: 0.2rem;">Noise Equalizer</label>
+                                <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; padding: 0.35rem 0.6rem; background: rgba(0,0,0,0.25); border-radius: 8px; border: 1px solid var(--glass-border); user-select: none;">
+                                    <input type="checkbox" id="ind-noise-equalizer" class="toggle-switch">
+                                    <span style="font-size: 0.78rem; color: var(--text-main); font-weight: 500;">-25% Vol</span>
+                                </label>
+                            </div>
                         </div>
 
                         <!-- Scrollable Cards Grid -->
@@ -387,6 +410,13 @@
                                     <option value="128k">128 kbps</option>
                                 </select>
                             </div>
+                            <div class="input-group" style="flex: 1; margin-bottom: 0;">
+                                <label style="font-size: 0.75rem; color: var(--text-muted); display: block; margin-bottom: 0.2rem;">Noise Equalizer:</label>
+                                <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; height: 38px; padding: 0 0.6rem; background: rgba(0,0,0,0.25); border-radius: 8px; border: 1px solid var(--glass-border); user-select: none;">
+                                    <input type="checkbox" id="web-noise-equalizer" class="toggle-switch">
+                                    <span style="font-size: 0.78rem; color: var(--text-main); font-weight: 500;">-25% Vol</span>
+                                </label>
+                            </div>
                         </div>
                         <div style="display: flex; align-items: flex-end;">
                             <button id="download-urls-btn" class="btn btn-accent glow-effect" style="height: 42px;">
@@ -395,9 +425,72 @@
                         </div>
                     </div>
                 </div>
+
+                    </div>
+                </div>
             </div> <!-- End view-web -->
 
         </main>
+    </div>
+
+    <!-- Web Downloader Descriptive Loading Screen Overlay -->
+    <div id="web-download-overlay" class="web-dl-overlay hidden">
+        <div class="web-dl-modal glass-card">
+            <div class="web-dl-header">
+                <div class="web-dl-title">
+                    <i id="web-dl-header-icon" class="fa-solid fa-cloud-arrow-down fa-bounce text-accent"></i>
+                    <span id="web-dl-header-title">Downloading Web Media</span>
+                </div>
+                <span id="web-dl-counter" class="badge badge-accent">File 1 of 1</span>
+            </div>
+
+            <div class="web-dl-progress-section">
+                <div class="web-dl-progress-bar-bg">
+                    <div id="web-dl-progress-fill" class="web-dl-progress-fill" style="width: 0%;"></div>
+                </div>
+                <div class="web-dl-progress-info">
+                    <span id="web-dl-stage-text">Initializing download...</span>
+                    <span id="web-dl-percent-text">0%</span>
+                </div>
+            </div>
+
+            <div class="web-dl-current-card">
+                <div class="web-dl-current-icon">
+                    <i id="web-dl-spinner-icon" class="fa-solid fa-compact-disc fa-spin text-accent"></i>
+                </div>
+                <div class="web-dl-current-details">
+                    <span id="web-dl-current-label" class="web-dl-label">CURRENTLY DOWNLOADING</span>
+                    <div id="web-dl-current-title" class="web-dl-title-text">Preparing track...</div>
+                    <div id="web-dl-current-url" class="web-dl-url-text">https://...</div>
+                </div>
+            </div>
+
+            <!-- Error Banner Container -->
+            <div id="web-dl-error-box" class="web-dl-error-box hidden">
+                <div class="web-dl-error-header">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <span>Download Errors / Warnings</span>
+                </div>
+                <div id="web-dl-error-list" class="web-dl-error-list">
+                    <!-- Dynamic errors -->
+                </div>
+            </div>
+
+            <div class="web-dl-queue-container">
+                <div class="web-dl-queue-header">
+                    <span><i class="fa-solid fa-list-check"></i> Download Progress Queue</span>
+                </div>
+                <div id="web-dl-queue-list" class="web-dl-queue-list">
+                    <!-- Dynamic queue items will be inserted here -->
+                </div>
+            </div>
+
+            <div id="web-dl-footer" class="web-dl-footer hidden">
+                <button id="web-dl-close-btn" class="btn btn-secondary" style="margin-left: auto;">
+                    <i class="fa-solid fa-xmark"></i> Dismiss
+                </button>
+            </div>
+        </div>
     </div>
 
     <!-- Notification Toast -->

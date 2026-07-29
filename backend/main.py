@@ -57,6 +57,7 @@ class ProcessRequest(BaseModel):
     output_name: str = ""
     output_method: str = "zip"
     bitrate: str = ""
+    noise_equalizer: bool = False
     bulk_genre: str = ""
     bulk_comment: str = ""
     bulk_album_artist: str = ""
@@ -168,9 +169,14 @@ def process_audio(request: ProcessRequest):
                     
                 new_path = os.path.join(output_dir, new_filename)
                 
-                # Convert or Copy
-                if new_format != ext or request.bitrate:
-                    success = AudioProcessor.convert_audio(original_path, new_path, request.bitrate)
+                # Convert or Copy (re-encode if format changes, bitrate set, or noise equalizer volume reduction enabled)
+                if new_format != ext or request.bitrate or request.noise_equalizer:
+                    success = AudioProcessor.convert_audio(
+                        original_path, 
+                        new_path, 
+                        bitrate=request.bitrate, 
+                        reduce_volume=request.noise_equalizer
+                    )
                     if not success:
                         errors.append(f"Failed to convert: {filename}")
                         continue
@@ -248,8 +254,19 @@ class ProcessUrlRequest(BaseModel):
     output_name: str = ""
     output_method: str = "zip"
     bitrate: str = ""
+    noise_equalizer: bool = False
+    task_id: str = ""
 
 from .downloader import AudioDownloader
+
+DOWNLOAD_TASKS = {}
+
+@app.get("/api/download-progress/{task_id}")
+def get_download_progress(task_id: str):
+    task = DOWNLOAD_TASKS.get(task_id)
+    if not task:
+        return {"status": "not_found"}
+    return task
 
 @app.post("/api/download-urls")
 def download_urls(request: ProcessUrlRequest):
@@ -260,7 +277,60 @@ def download_urls(request: ProcessUrlRequest):
         output_dir = tempfile.mkdtemp(prefix="aurora_web_dl_")
         fmt = request.target_format if request.target_format else 'mp3'
         
-        results, errors = AudioDownloader.download_urls(request.urls, fmt, output_dir, request.bitrate)
+        valid_urls = [u.strip() for u in request.urls if u and u.strip()]
+        
+        task_id = request.task_id
+        if task_id:
+            file_states = [{"url": u, "title": u, "status": "pending", "percent": 0} for u in valid_urls]
+            DOWNLOAD_TASKS[task_id] = {
+                "status": "processing",
+                "total": len(valid_urls),
+                "current_index": 1,
+                "current_url": valid_urls[0] if valid_urls else "",
+                "current_title": valid_urls[0] if valid_urls else "",
+                "stage": "starting",
+                "percent": 0,
+                "file_states": file_states
+            }
+
+        def progress_cb(data):
+            if not task_id or task_id not in DOWNLOAD_TASKS:
+                return
+            t = DOWNLOAD_TASKS[task_id]
+            idx = data.get("index", 1)
+            t["current_index"] = idx
+            t["total"] = data.get("total", len(valid_urls))
+            t["current_url"] = data.get("url", "")
+            t["stage"] = data.get("stage", "downloading")
+            
+            if data.get("title") and data.get("title") != data.get("url"):
+                t["current_title"] = data.get("title")
+            elif not t.get("current_title"):
+                t["current_title"] = data.get("url", "")
+                
+            if "percent" in data:
+                t["percent"] = data["percent"]
+                
+            # Update file_states array for detailed breakdown
+            if 1 <= idx <= len(t["file_states"]):
+                f_state = t["file_states"][idx - 1]
+                f_state["status"] = data.get("stage", "downloading")
+                if data.get("title"):
+                    f_state["title"] = data.get("title")
+                if "percent" in data:
+                    f_state["percent"] = data["percent"]
+                if "error" in data:
+                    f_state["error"] = data["error"]
+
+        results, errors = AudioDownloader.download_urls(
+            request.urls, fmt, output_dir, request.bitrate,
+            reduce_volume=request.noise_equalizer,
+            progress_callback=progress_cb if task_id else None
+        )
+        
+        if task_id and task_id in DOWNLOAD_TASKS:
+            DOWNLOAD_TASKS[task_id]["stage"] = "packaging"
+            DOWNLOAD_TASKS[task_id]["percent"] = 100
         
         if errors:
             with open(os.path.join(output_dir, "_errors.txt"), "w", encoding="utf-8") as f:
@@ -282,6 +352,9 @@ def download_urls(request: ProcessUrlRequest):
             os.makedirs(final_out_dir, exist_ok=True)
             for file in os.listdir(output_dir):
                 shutil.move(os.path.join(output_dir, file), os.path.join(final_out_dir, file))
+            if task_id and task_id in DOWNLOAD_TASKS:
+                DOWNLOAD_TASKS[task_id]["stage"] = "completed"
+                DOWNLOAD_TASKS[task_id]["status"] = "completed"
             return JSONResponse({"status": "success", "message": msg})
             
         else:
@@ -295,11 +368,17 @@ def download_urls(request: ProcessUrlRequest):
                         arcname = os.path.relpath(file_path, output_dir)
                         zipf.write(file_path, arcname)
                         
+            if task_id and task_id in DOWNLOAD_TASKS:
+                DOWNLOAD_TASKS[task_id]["stage"] = "completed"
+                DOWNLOAD_TASKS[task_id]["status"] = "completed"
             return FileResponse(path=zip_path, filename=zip_filename, media_type="application/zip")
             
     except Exception as e:
         import traceback
         traceback.print_exc()
+        if request.task_id and request.task_id in DOWNLOAD_TASKS:
+            DOWNLOAD_TASKS[request.task_id]["status"] = "error"
+            DOWNLOAD_TASKS[request.task_id]["stage"] = "failed"
         return JSONResponse(status_code=500, content={"message": f"Server crash: {str(e)}"})
 
 @app.get("/api/status")

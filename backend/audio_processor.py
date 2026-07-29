@@ -136,8 +136,8 @@ class AudioProcessor:
 
 
     @staticmethod
-    def convert_audio(input_path: str, output_path: str, bitrate: str = "") -> bool:
-        """Converts audio from one format to another using static-ffmpeg, optionally setting bitrate."""
+    def convert_audio(input_path: str, output_path: str, bitrate: str = "", reduce_volume: bool = False) -> bool:
+        """Converts audio from one format to another using static-ffmpeg, optionally setting bitrate and volume reduction (-25%)."""
         try:
             # Determine paths for static_ffmpeg executable
             import static_ffmpeg
@@ -146,6 +146,8 @@ class AudioProcessor:
             cmd = ["ffmpeg", "-y", "-i", input_path]
             if bitrate:
                 cmd.extend(["-b:a", bitrate])
+            if reduce_volume:
+                cmd.extend(["-filter:a", "volume=0.75"])
             cmd.extend(["-map_metadata", "0", output_path])
             
             subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
