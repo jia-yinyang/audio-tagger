@@ -1,98 +1,114 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-display-mode="desktop">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Aurora Audio Studio</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Poppins:wght@300;400;500;600;700&family=Montserrat:wght@300;400;500;600;700&family=Quicksand:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
-    <!-- Font Awesome for icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Lora:ital,wght@0,400;0,600;1,400&family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
     <div id="drop-overlay" class="drop-overlay hidden">
         <div class="drop-msg">
-            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 15V3m0 0-4 4m4-4 4 4"/><path d="M2 17l.621 2.485A2 2 0 0 0 4.561 21h14.878a2 2 0 0 0 1.94-1.515L22 17"/>
+            </svg>
             <p>Drop audio files to add to workspace</p>
         </div>
     </div>
 
-    <div class="background-blobs">
-        <div class="blob blob-1"></div>
-        <div class="blob blob-2"></div>
-        <div class="blob blob-3"></div>
-    </div>
-
-    <div class="settings-widget">
-        <button id="settings-btn" class="settings-btn" title="Appearance Settings">
-            <i class="fa-solid fa-sliders"></i>
-        </button>
-        <div id="settings-panel" class="settings-panel hidden">
-            <h3><i class="fa-solid fa-palette"></i> Customize Design</h3>
-            <div class="settings-section">
-                <label>Accent Colors</label>
-                <div class="theme-presets">
-                    <button class="theme-preset active" data-theme="aurora" style="background: linear-gradient(135deg, #6366f1, #ec4899);" title="Aurora (Default)"></button>
-                    <button class="theme-preset" data-theme="forest" style="background: linear-gradient(135deg, #10b981, #06b6d4);" title="Forest Mint"></button>
-                    <button class="theme-preset" data-theme="ember" style="background: linear-gradient(135deg, #f97316, #ef4444);" title="Volcanic Ember"></button>
-                    <button class="theme-preset" data-theme="neon" style="background: linear-gradient(135deg, #00f2fe, #4facfe);" title="Midnight Cyan"></button>
-                    <button class="theme-preset" data-theme="lavender" style="background: linear-gradient(135deg, #8b5cf6, #f59e0b);" title="Lavender Gold"></button>
-                    <button class="theme-preset" data-theme="rose" style="background: linear-gradient(135deg, #f43f5e, #fb923c);" title="Sunset Rose"></button>
-                    <button class="theme-preset" data-theme="ocean" style="background: linear-gradient(135deg, #0ea5e9, #2dd4bf);" title="Ocean Breeze"></button>
-                    <button class="theme-preset" data-theme="amethyst" style="background: linear-gradient(135deg, #a855f7, #ec4899);" title="Amethyst Dream"></button>
-                    <button class="theme-preset" data-theme="cyberpunk" style="background: linear-gradient(135deg, #fde047, #db2777);" title="Cyberpunk Night"></button>
-                    <button class="theme-preset" data-theme="monochrome" style="background: linear-gradient(135deg, #9ca3af, #4b5563);" title="Monochrome Slate"></button>
+    <div class="container app-shell">
+        <header class="app-header">
+            <div class="header-left">
+                <div class="settings-widget">
+                    <button id="settings-btn" class="settings-btn" title="Display & Appearance Settings" aria-label="Display and Appearance Settings" type="button">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>
+                        </svg>
+                    </button>
+                    <div id="settings-panel" class="settings-panel hidden">
+                        <h3>Display &amp; Appearance</h3>
+                        <div class="settings-section">
+                            <span class="settings-label" id="display-mode-label">Display Mode</span>
+                            <div class="segmented-control display-mode-control" role="radiogroup" aria-labelledby="display-mode-label">
+                                <label class="segment-option">
+                                    <input type="radio" name="display-mode" value="desktop" checked>
+                                    <span>Desktop</span>
+                                </label>
+                                <label class="segment-option">
+                                    <input type="radio" name="display-mode" value="tablet">
+                                    <span>Tablet</span>
+                                </label>
+                                <label class="segment-option">
+                                    <input type="radio" name="display-mode" value="mobile">
+                                    <span>Mobile</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="settings-section">
+                            <span class="settings-label">Studio Accent</span>
+                            <div class="theme-presets">
+                                <button class="theme-preset active" data-theme="amber" style="background: #E5A03C;" title="Signal Amber (Default)" aria-label="Signal Amber" type="button"></button>
+                                <button class="theme-preset" data-theme="teal" style="background: #2DD4BF;" title="Studio Teal" aria-label="Studio Teal" type="button"></button>
+                                <button class="theme-preset" data-theme="vermilion" style="background: #D95338;" title="Tape Vermilion" aria-label="Tape Vermilion" type="button"></button>
+                                <button class="theme-preset" data-theme="sage" style="background: #4ADE80;" title="Monitor Sage" aria-label="Monitor Sage" type="button"></button>
+                                <button class="theme-preset" data-theme="cobalt" style="background: #60A5FA;" title="Hardware Blue" aria-label="Hardware Blue" type="button"></button>
+                                <button class="theme-preset" data-theme="silver" style="background: #E4E4E7;" title="Brushed Silver" aria-label="Brushed Silver" type="button"></button>
+                            </div>
+                            <div class="custom-color-pickers">
+                                <label class="color-picker-wrapper" for="primary-color-picker">
+                                    <span>Custom Accent</span>
+                                    <input type="color" id="primary-color-picker" value="#E5A03C">
+                                </label>
+                            </div>
+                        </div>
+                        <div class="settings-section">
+                            <label class="settings-label" for="font-select">Body Font</label>
+                            <select id="font-select" class="surface-input">
+                                <option value="DM Sans">DM Sans (Default)</option>
+                                <option value="Plus Jakarta Sans">Plus Jakarta Sans</option>
+                                <option value="Outfit">Outfit (Geometric)</option>
+                                <option value="Lora">Lora (Editorial Serif)</option>
+                            </select>
+                        </div>
+                    </div>
                 </div>
-                <div class="custom-color-pickers">
-                    <div class="color-picker-wrapper">
-                        <span>Primary</span>
-                        <input type="color" id="primary-color-picker" value="#6366f1">
-                    </div>
-                    <div class="color-picker-wrapper">
-                        <span>Accent</span>
-                        <input type="color" id="accent-color-picker" value="#ec4899">
-                    </div>
+
+                <div class="brand">
+                    <svg class="brand-mark" width="24" height="24" viewBox="0 0 64 64" aria-hidden="true">
+                        <rect width="64" height="64" rx="12" fill="#0B0B0D" stroke="currentColor" stroke-opacity="0.25" stroke-width="2"/>
+                        <path fill="currentColor" fill-rule="evenodd" d="M15 15h15.5a4 4 0 0 1 2.83 1.17l16.5 16.5a4 4 0 0 1 0 5.66l-11.5 11.5a4 4 0 0 1-5.66 0l-16.5-16.5A4 4 0 0 1 15 30.5V15zm9 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/>
+                    </svg>
+                    <h1>Aurora Audio Studio</h1>
                 </div>
             </div>
-            <div class="settings-section">
-                <label for="font-select">Workspace Font</label>
-                <select id="font-select" class="glass-input">
-                    <option value="Inter">Inter (Sans)</option>
-                    <option value="Outfit">Outfit (Geometric)</option>
-                    <option value="Poppins">Poppins (Friendly)</option>
-                    <option value="Fira Code">Fira Code (Technical)</option>
-                    <option value="Playfair Display">Playfair Display (Serif)</option>
-                    <option value="Montserrat">Montserrat (Modern)</option>
-                    <option value="Quicksand">Quicksand (Rounded)</option>
-                    <option value="Space Grotesk">Space Grotesk (Tech)</option>
-                    <option value="Lora">Lora (Elegant)</option>
-                </select>
-            </div>
-        </div>
-    </div>
 
-    <div class="container glass-panel">
-        <header>
-            <h1><i class="fa-solid fa-compact-disc"></i> Aurora Audio Studio</h1>
-            <p>Premium Audio Tagging & Conversion Engine</p>
+            <nav class="tabs" aria-label="Workspace Views">
+                <button class="tab-btn active" data-target="view-batch" type="button">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m12 2 9 4.5-9 4.5L3 6.5 12 2Z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 17.5 9 4.5 9-4.5"/>
+                    </svg>
+                    <span>Batch Tagger</span>
+                </button>
+                <button class="tab-btn" data-target="view-individual" type="button">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+                    </svg>
+                    <span>Individual Tagger</span>
+                </button>
+                <button class="tab-btn" data-target="view-web" type="button">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                    </svg>
+                    <span>Web Downloader</span>
+                </button>
+            </nav>
         </header>
 
-        <nav class="tabs">
-            <button class="tab-btn active" data-target="view-batch">
-                <i class="fa-solid fa-layer-group"></i> Batch Tagger
-            </button>
-            <button class="tab-btn" data-target="view-individual">
-                <i class="fa-solid fa-music"></i> Individual Tagger
-            </button>
-            <button class="tab-btn" data-target="view-web">
-                <i class="fa-solid fa-globe"></i> Web Downloader
-            </button>
-        </nav>
-
         <main class="main-content">
-            
             <!-- Loading Spinner -->
             <div id="loader" class="loader hidden">
                 <div class="spinner"></div>
@@ -100,348 +116,403 @@
             </div>
 
             <!-- VIEW: Batch Tagger -->
-            <div id="view-batch" class="view-section active">
+            <section id="view-batch" class="view-section active">
                 <div class="workspace-grid">
-                    
-                    <!-- Left Section: Large Area for Drag & Drop / Selected Files List -->
-                    <div class="songs-panel glass-card" style="position: relative; min-height: 450px; display: flex; flex-direction: column;">
-                        <!-- Persistent Header for Batch Importer -->
-                        <div class="panel-header-with-actions" style="margin-bottom: 1rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 0.75rem; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;">
-                            <div style="display: flex; gap: 0.75rem; align-items: center;">
-                                <h2 style="font-size: 1.2rem; margin: 0;"><i class="fa-solid fa-layer-group"></i> Batch Importer</h2>
-                                <span id="track-count-batch" class="badge">0</span>
+                    <!-- Left Section: Track List -->
+                    <div class="songs-panel surface-card">
+                        <div class="panel-header">
+                            <div class="panel-title-group">
+                                <h2>Batch Importer</h2>
+                                <span class="title-divider" aria-hidden="true">/</span>
+                                <span id="track-count-batch" class="count-marker" title="Loaded tracks">00</span>
                             </div>
-                            <div style="display: flex; gap: 0.5rem; align-items: center; margin-right: 3.5rem;">
-                                <select id="sort-select-batch" class="glass-input hidden" style="padding: 0.4rem 0.6rem; font-size: 0.8rem; border-radius: 8px; cursor: pointer; color: var(--text-main); background: rgba(0, 0, 0, 0.3);" title="Reorder / Quick Sort Tracks">
-                                    <option value="" disabled selected>Sort Tracks...</option>
-                                    <option value="name-asc">Sort A-Z (Title)</option>
-                                    <option value="name-desc">Sort Z-A (Title)</option>
-                                    <option value="track-asc">Sort Track # (1-9)</option>
-                                    <option value="reverse">Reverse Order</option>
-                                </select>
-                                <button id="native-import-btn-batch" class="btn btn-primary hidden" style="padding: 0.4rem 0.75rem; font-size: 0.8rem; background: linear-gradient(135deg, #0284c7, #0369a1); border: none;" title="Use Native System File Picker">
-                                    <i class="fa-solid fa-folder-open"></i> Native Import
-                                </button>
-                                <button id="auto-number-btn-batch" class="btn btn-primary hidden" style="padding: 0.4rem 0.75rem; font-size: 0.8rem;">
-                                    <i class="fa-solid fa-list-ol"></i> Auto-Number
-                                </button>
-                                <button id="clear-files-btn-batch" class="btn btn-danger hidden" style="padding: 0.4rem 0.75rem; font-size: 0.8rem;">
-                                    <i class="fa-solid fa-trash-can"></i> Clear
+                            <div class="panel-header-end">
+                                <div class="toolbar-actions">
+                                    <select id="sort-select-batch" class="surface-input toolbar-select hidden" title="Reorder or Sort Tracks">
+                                        <option value="" disabled selected>Sort Tracks...</option>
+                                        <option value="name-asc">Sort A-Z (Title)</option>
+                                        <option value="name-desc">Sort Z-A (Title)</option>
+                                        <option value="track-asc">Sort Track # (1-9)</option>
+                                        <option value="reverse">Reverse Order</option>
+                                    </select>
+                                    <button id="native-import-btn-batch" class="btn btn-secondary toolbar-btn hidden" title="Use Native System File Picker" type="button">
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>
+                                        </svg>
+                                        <span>Native</span>
+                                    </button>
+                                    <button id="auto-number-btn-batch" class="btn btn-secondary toolbar-btn hidden" title="Auto-number tracks 1 to N" type="button">
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/><path d="M4 10h2"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/>
+                                        </svg>
+                                        <span>Auto-Number</span>
+                                    </button>
+                                    <button id="clear-files-btn-batch" class="btn btn-danger-subtle toolbar-btn hidden" title="Clear all loaded tracks" type="button">
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                                        </svg>
+                                        <span>Clear</span>
+                                    </button>
+                                    <button id="import-btn-batch" class="btn btn-secondary toolbar-btn" title="Add audio files" type="button">
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                                        </svg>
+                                        <span>Add Files</span>
+                                    </button>
+                                </div>
+                                <button class="section-collapse-btn" type="button" aria-expanded="true" aria-label="Minimize Batch Importer" title="Minimize section" data-section-name="Batch Importer" data-collapse-target="body-batch-importer">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="m18 15-6-6-6 6"/>
+                                    </svg>
                                 </button>
                             </div>
                         </div>
-                        <button id="import-btn-batch" class="btn-icon-plus" title="Import Files (Direct Path)">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                        </button>
 
-                        <!-- Drag/Drop Empty State (Visible by default) -->
-                        <div id="batch-empty-state" class="empty-workspace-dropzone" style="flex: 1;">
-                            <i class="fa-solid fa-cloud-arrow-down"></i>
-                            <h3>Drag & Drop Audio Files Here</h3>
-                            <p>or click this area to browse and load files from your local folders</p>
-                        </div>
+                        <div id="body-batch-importer" class="collapsible-body">
+                            <div class="collapsible-inner">
+                                <!-- Drag/Drop Empty State -->
+                                <div id="batch-empty-state" class="empty-workspace-dropzone" role="button" tabindex="0">
+                                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M2 17l.621 2.485A2 2 0 0 0 4.561 21h14.878a2 2 0 0 0 1.94-1.515L22 17"/>
+                                    </svg>
+                                    <h3>Drop audio files to begin</h3>
+                                    <p>Or click anywhere here to browse MP3, FLAC, WAV, and M4A tracks from disk</p>
+                                </div>
 
-                        <!-- Selected Songs List Workspace (Hidden when empty) -->
-                        <div id="batch-workspace-content" class="hidden" style="flex: 1; display: flex; flex-direction: column; overflow: hidden;">
-                            <div class="songs-list" id="songs-list-batch" style="flex: 1; overflow-y: auto;">
-                                <!-- JS inserts simplified track cards here -->
+                                <!-- Selected Songs List Workspace -->
+                                <div id="batch-workspace-content" class="workspace-list-wrap hidden">
+                                    <div class="songs-list" id="songs-list-batch"></div>
+                                    <div id="batch-append-dropzone" class="append-dropzone" role="button" tabindex="0">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                                        </svg>
+                                        <span>Drop more audio files here or click to add</span>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
 
                     <!-- Draggable Resizer -->
                     <div class="resizer" id="batch-resizer" title="Drag to resize panels">
-                        <i class="fa-solid fa-grip-lines-vertical"></i>
+                        <span class="resizer-grip" aria-hidden="true"></span>
                     </div>
 
-                    <!-- Right Section: Batch Metadata & Download Options -->
-                    <div class="bulk-panel glass-card">
-                        <div class="panel-header-with-actions">
-                            <h2 style="font-size: 1.2rem; margin: 0;"><i class="fa-solid fa-sliders"></i> Batch Options</h2>
+                    <!-- Right Section: Batch Metadata Inspector -->
+                    <div class="bulk-panel surface-card">
+                        <div class="panel-header">
+                            <div class="panel-title-group">
+                                <h2>Batch Metadata</h2>
+                            </div>
+                            <button class="section-collapse-btn" type="button" aria-expanded="true" aria-label="Minimize Batch Metadata" title="Minimize section" data-section-name="Batch Metadata" data-collapse-target="body-batch-metadata">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="m18 15-6-6-6 6"/>
+                                </svg>
+                            </button>
                         </div>
-                        
-                        <div style="flex: 1; overflow-y: auto; padding-right: 0.25rem;">
-                            <!-- Cover Art Upload -->
-                            <div class="cover-upload-area" id="cover-upload-area">
-                                <input type="file" id="cover-input" accept="image/jpeg, image/png" class="hidden">
-                                <div class="cover-preview" id="cover-preview">
-                                    <i class="fa-regular fa-image"></i>
-                                    <span>Click or Drop Cover Art</span>
-                                </div>
-                            </div>
 
-                            <!-- Metadata Inputs -->
-                            <div class="input-group">
-                                <label for="bulk-album">Album Name</label>
-                                <input type="text" id="bulk-album" class="glass-input" placeholder="e.g. Midnight City">
-                            </div>
+                        <div id="body-batch-metadata" class="collapsible-body">
+                            <div class="collapsible-inner">
+                                <div class="bulk-scroll-body">
+                                    <!-- Cover Art Upload -->
+                                    <div class="cover-upload-area" id="cover-upload-area">
+                                        <input type="file" id="cover-input" accept="image/jpeg, image/png" class="hidden">
+                                        <div class="cover-preview" id="cover-preview">
+                                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+                                            </svg>
+                                            <span>Click or Drop Cover Art</span>
+                                        </div>
+                                    </div>
 
-                            <div class="input-group">
-                                <label for="bulk-artist">Artist</label>
-                                <input type="text" id="bulk-artist" class="glass-input" placeholder="e.g. The Midnight">
-                            </div>
+                                    <!-- Primary Metadata Inputs -->
+                                    <div class="input-group">
+                                        <label for="bulk-album">Album Name</label>
+                                        <input type="text" id="bulk-album" class="surface-input" placeholder="e.g. Midnight City">
+                                    </div>
 
-                            <div class="input-group">
-                                <label for="bulk-year">Year / Date</label>
-                                <input type="text" id="bulk-year" class="glass-input" placeholder="e.g. 2024">
-                            </div>
+                                    <div class="input-group">
+                                        <label for="bulk-artist">Artist</label>
+                                        <input type="text" id="bulk-artist" class="surface-input" placeholder="e.g. The Midnight">
+                                    </div>
 
-                            <hr style="border: 0; border-top: 1px solid var(--glass-border); margin: 1.25rem 0;">
+                                    <div class="input-group">
+                                        <label for="bulk-year">Year / Date</label>
+                                        <input type="text" id="bulk-year" class="surface-input" placeholder="e.g. 2024">
+                                    </div>
 
-                            <!-- Download Settings -->
-                            <h3 style="font-size: 0.95rem; font-weight: 600; margin-bottom: 1rem; color: var(--text-main);">Download Config</h3>
-                            
-                            <div class="input-group">
-                                <label for="output-name">Output Name / Folder</label>
-                                <input type="text" id="output-name" class="glass-input" placeholder="Aurora_Processed_Files">
-                            </div>
+                                    <hr class="panel-divider">
+                                    <h3 class="section-subheading">Additional Metadata</h3>
 
-                            <div class="input-group">
-                                <label for="output-method">Save As</label>
-                                <select id="output-method" class="glass-input">
-                                    <option value="zip">ZIP File (Browser DL)</option>
-                                    <option value="folder">Local Folder</option>
-                                </select>
-                            </div>
+                                    <div class="input-group">
+                                        <label for="bulk-genre">Genre</label>
+                                        <input type="text" id="bulk-genre" class="surface-input" placeholder="e.g. Synthwave">
+                                    </div>
 
-                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
-                                <div class="input-group">
-                                    <label for="target-format">Format</label>
-                                    <select id="target-format" class="glass-input" style="width: 100%;">
-                                        <option value="">Keep Original</option>
-                                        <option value="mp3">MP3</option>
-                                        <option value="flac">FLAC</option>
-                                        <option value="wav">WAV</option>
-                                        <option value="m4a">M4A</option>
-                                    </select>
-                                </div>
-                                <div class="input-group">
-                                    <label for="target-bitrate">Bitrate</label>
-                                    <select id="target-bitrate" class="glass-input" style="width: 100%;">
-                                        <option value="">Best/Original</option>
-                                        <option value="320k">320 kbps</option>
-                                        <option value="256k">256 kbps</option>
-                                        <option value="192k">192 kbps</option>
-                                        <option value="128k">128 kbps</option>
-                                    </select>
-                                </div>
-                            </div>
+                                    <div class="input-group">
+                                        <label for="bulk-comment">Comment</label>
+                                        <input type="text" id="bulk-comment" class="surface-input" placeholder="e.g. Tagged with Aurora">
+                                    </div>
 
-                            <div class="input-group" style="margin-top: 0.75rem;">
-                                <label style="display: flex; align-items: center; justify-content: space-between; cursor: pointer; user-select: none;">
-                                    <span style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: var(--text-main); font-weight: 500;">
-                                        <i class="fa-solid fa-volume-low" style="color: var(--accent);"></i> Noise Equalizer (-25% Vol)
-                                    </span>
-                                    <input type="checkbox" id="noise-equalizer-batch" class="toggle-switch">
-                                </label>
-                            </div>
+                                    <div class="input-group">
+                                        <label for="bulk-album-artist">Album Artist</label>
+                                        <input type="text" id="bulk-album-artist" class="surface-input" placeholder="e.g. The Midnight">
+                                    </div>
 
-                            <hr style="border: 0; border-top: 1px solid var(--glass-border); margin: 1.25rem 0;">
-                            <h3 style="font-size: 0.95rem; font-weight: 600; margin-bottom: 1rem; color: var(--text-main);">Additional Metadata</h3>
+                                    <div class="input-group">
+                                        <label for="bulk-composer">Composer</label>
+                                        <input type="text" id="bulk-composer" class="surface-input" placeholder="e.g. Tyler Lyle">
+                                    </div>
 
-                            <div class="input-group">
-                                <label for="bulk-genre">Genre</label>
-                                <input type="text" id="bulk-genre" class="glass-input" placeholder="e.g. Synthwave">
-                            </div>
-
-                            <div class="input-group">
-                                <label for="bulk-comment">Comment</label>
-                                <input type="text" id="bulk-comment" class="glass-input" placeholder="e.g. Created with Aurora Studio">
-                            </div>
-
-                            <div class="input-group">
-                                <label for="bulk-album-artist">Album Artist</label>
-                                <input type="text" id="bulk-album-artist" class="glass-input" placeholder="e.g. The Midnight">
-                            </div>
-
-                            <div class="input-group">
-                                <label for="bulk-composer">Composer</label>
-                                <input type="text" id="bulk-composer" class="glass-input" placeholder="e.g. Tyler Lyle">
-                            </div>
-
-                            <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 0.75rem;">
-                                <div class="input-group">
-                                    <label for="bulk-discnumber">Disc #</label>
-                                    <input type="text" id="bulk-discnumber" class="glass-input" placeholder="e.g. 1">
-                                </div>
-                                <div class="input-group">
-                                    <label for="bulk-directory">Directory</label>
-                                    <input type="text" id="bulk-directory" class="glass-input" placeholder="C:\Downloads\Aurora_Downloads">
+                                    <div class="two-col-meta">
+                                        <div class="input-group">
+                                            <label for="bulk-discnumber">Disc #</label>
+                                            <input type="text" id="bulk-discnumber" class="surface-input" placeholder="1">
+                                        </div>
+                                        <div class="input-group">
+                                            <label for="bulk-directory">Source Directory</label>
+                                            <input type="text" id="bulk-directory" class="surface-input" placeholder="C:\Music\Album">
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-
-                        <button id="process-btn-batch" class="btn btn-accent glow-effect mt-4 process-btn">
-                            <i class="fa-solid fa-wand-magic-sparkles"></i> Process & Convert
-                        </button>
                     </div>
-
                 </div>
-            </div> <!-- End view-batch -->
+            </section>
 
             <!-- VIEW: Individual Tagger -->
-            <div id="view-individual" class="view-section">
-                <div class="songs-panel glass-card" style="position: relative; min-height: 450px; display: flex; flex-direction: column;">
-                    <!-- Persistent Header for Individual Importer -->
-                    <div class="panel-header-with-actions" style="margin-bottom: 1rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 0.75rem; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;">
-                        <div style="display: flex; gap: 0.75rem; align-items: center;">
-                            <h2 style="font-size: 1.2rem; margin: 0;"><i class="fa-solid fa-music"></i> Individual Importer</h2>
-                            <span id="track-count-individual" class="badge">0</span>
+            <section id="view-individual" class="view-section">
+                <div class="songs-panel surface-card full-width-panel">
+                    <div class="panel-header">
+                        <div class="panel-title-group">
+                            <h2>Individual Importer</h2>
+                            <span class="title-divider" aria-hidden="true">/</span>
+                            <span id="track-count-individual" class="count-marker" title="Loaded tracks">00</span>
                         </div>
-                        <div style="display: flex; gap: 0.5rem; align-items: center; margin-right: 3.5rem;">
-                            <button id="native-import-btn-individual" class="btn btn-primary hidden" style="padding: 0.4rem 0.75rem; font-size: 0.8rem; background: linear-gradient(135deg, #0284c7, #0369a1); border: none;" title="Use Native System File Picker">
-                                <i class="fa-solid fa-folder-open"></i> Native Import
-                            </button>
-                            <button id="auto-number-btn" class="btn btn-primary hidden" style="padding: 0.4rem 0.75rem; font-size: 0.8rem;">
-                                <i class="fa-solid fa-list-ol"></i> Auto-Number
-                            </button>
-                            <button id="clear-files-btn-individual" class="btn btn-danger hidden" style="padding: 0.4rem 0.75rem; font-size: 0.8rem;">
-                                <i class="fa-solid fa-trash-can"></i> Clear
-                            </button>
-                            <button id="process-btn-individual" class="btn btn-accent glow-effect process-btn hidden" style="padding: 0.4rem 1.25rem; font-size: 0.85rem; width: auto; margin-left: 0.5rem;">
-                                <i class="fa-solid fa-wand-magic-sparkles"></i> Process & Convert
+                        <div class="panel-header-end">
+                            <div class="toolbar-actions">
+                                <select id="sort-select-individual" class="surface-input toolbar-select hidden" title="Reorder or Sort Tracks">
+                                    <option value="" disabled selected>Sort Tracks...</option>
+                                    <option value="name-asc">Sort A-Z (Title)</option>
+                                    <option value="name-desc">Sort Z-A (Title)</option>
+                                    <option value="track-asc">Sort Track # (1-9)</option>
+                                    <option value="reverse">Reverse Order</option>
+                                </select>
+                                <button id="native-import-btn-individual" class="btn btn-secondary toolbar-btn hidden" title="Use Native System File Picker" type="button">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>
+                                    </svg>
+                                    <span>Native</span>
+                                </button>
+                                <button id="auto-number-btn" class="btn btn-secondary toolbar-btn hidden" title="Auto-number tracks 1 to N" type="button">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/><path d="M4 10h2"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/>
+                                    </svg>
+                                    <span>Auto-Number</span>
+                                </button>
+                                <button id="clear-files-btn-individual" class="btn btn-danger-subtle toolbar-btn hidden" title="Clear all loaded tracks" type="button">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                                    </svg>
+                                    <span>Clear</span>
+                                </button>
+                                <button id="import-btn-individual" class="btn btn-secondary toolbar-btn" title="Add audio files" type="button">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                                    </svg>
+                                    <span>Add Files</span>
+                                </button>
+                            </div>
+                            <button class="section-collapse-btn" type="button" aria-expanded="true" aria-label="Minimize Individual Importer" title="Minimize section" data-section-name="Individual Importer" data-collapse-target="body-individual-importer">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="m18 15-6-6-6 6"/>
+                                </svg>
                             </button>
                         </div>
                     </div>
-                    <button id="import-btn-individual" class="btn-icon-plus" title="Import Files (Direct Path)">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                    </button>
 
-                    <!-- Drag/Drop Empty State (Visible by default) -->
-                    <div id="individual-empty-state" class="empty-workspace-dropzone" style="flex: 1;">
-                        <i class="fa-solid fa-cloud-arrow-down"></i>
-                        <h3>Drag & Drop Audio Files Here</h3>
-                        <p>or click this area to browse and load files from your local folders</p>
-                    </div>
+                    <div id="body-individual-importer" class="collapsible-body">
+                        <div class="collapsible-inner">
+                            <!-- Drag/Drop Empty State -->
+                            <div id="individual-empty-state" class="empty-workspace-dropzone" role="button" tabindex="0">
+                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M2 17l.621 2.485A2 2 0 0 0 4.561 21h14.878a2 2 0 0 0 1.94-1.515L22 17"/>
+                                </svg>
+                                <h3>Drop audio files to begin</h3>
+                                <p>Or click anywhere here to browse and edit metadata and cover art per track</p>
+                            </div>
 
-                    <!-- Individual Workspace Content (Hidden when empty) -->
-                    <div id="individual-workspace-content" class="hidden" style="flex: 1; display: flex; flex-direction: column; gap: 1rem; overflow: hidden;">
-                        <!-- Sleek horizontal Download Config bar for Individual Tagger -->
-                        <div class="download-config-bar" style="flex-shrink: 0; margin-bottom: 0.5rem;">
-                            <div class="input-group" style="margin-bottom: 0;">
-                                <label for="ind-output-name">Output Name / Folder</label>
-                                <input type="text" id="ind-output-name" class="glass-input" placeholder="Aurora_Individual_Processed">
-                            </div>
-                            <div class="input-group" style="margin-bottom: 0;">
-                                <label for="ind-output-method">Save As</label>
-                                <select id="ind-output-method" class="glass-input" style="width: 100%;">
-                                    <option value="zip">ZIP File (Browser DL)</option>
-                                    <option value="folder">Local Folder</option>
-                                </select>
-                            </div>
-                            <div class="input-group" style="margin-bottom: 0;">
-                                <label for="ind-target-format">Format</label>
-                                <select id="ind-target-format" class="glass-input" style="width: 100%;">
-                                    <option value="">Keep Original</option>
-                                    <option value="mp3">MP3</option>
-                                    <option value="flac">FLAC</option>
-                                    <option value="wav">WAV</option>
-                                    <option value="m4a">M4A</option>
-                                </select>
-                            </div>
-                            <div class="input-group" style="margin-bottom: 0;">
-                                <label for="ind-target-bitrate">Bitrate</label>
-                                <select id="ind-target-bitrate" class="glass-input" style="width: 100%;">
-                                    <option value="">Best/Original</option>
-                                    <option value="320k">320 kbps</option>
-                                    <option value="256k">256 kbps</option>
-                                    <option value="192k">192 kbps</option>
-                                    <option value="128k">128 kbps</option>
-                                </select>
-                            </div>
-                            <div class="input-group" style="margin-bottom: 0;">
-                                <label style="font-size: 0.75rem; color: var(--text-muted); display: block; margin-bottom: 0.2rem;">Noise Equalizer</label>
-                                <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; padding: 0.35rem 0.6rem; background: rgba(0,0,0,0.25); border-radius: 8px; border: 1px solid var(--glass-border); user-select: none;">
-                                    <input type="checkbox" id="ind-noise-equalizer" class="toggle-switch">
-                                    <span style="font-size: 0.78rem; color: var(--text-main); font-weight: 500;">-25% Vol</span>
-                                </label>
-                            </div>
-                        </div>
-
-                        <!-- Scrollable Cards Grid -->
-                        <div style="flex: 1; overflow: hidden; padding-bottom: 0.5rem;">
-                            <div class="songs-list" id="songs-list-individual" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 1rem; padding-right: 0.5rem; overflow-y: auto; height: 100%;">
-                                <!-- JS inserts detailed track cards here -->
+                            <!-- Individual Workspace Content -->
+                            <div id="individual-workspace-content" class="workspace-list-wrap hidden">
+                                <div class="songs-list" id="songs-list-individual"></div>
+                                <div id="individual-append-dropzone" class="append-dropzone" role="button" tabindex="0">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                                    </svg>
+                                    <span>Drop more audio files here or click to add</span>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div> <!-- End view-individual -->
+            </section>
 
             <!-- VIEW: Web Downloader -->
-            <div id="view-web" class="view-section">
-                <div class="web-downloader-panel glass-card">
-                    <h2><i class="fa-brands fa-youtube"></i> Web Downloader</h2>
-                    <p class="panel-desc">Paste YouTube or SoundCloud URLs below (one per line) to download and convert them.</p>
-
-                    <textarea id="url-input" class="glass-input url-textarea" placeholder="https://www.youtube.com/watch?v=...&#10;https://soundcloud.com/..."></textarea>
-
-                    <div class="dl-controls" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                        <div class="input-group" style="margin-bottom: 0;">
-                            <label for="web-output-name">Output Name / Folder</label>
-                            <input type="text" id="web-output-name" class="glass-input" placeholder="Aurora_Web_Downloads">
-                        </div>
-                        <div class="format-selector" style="display: flex; gap: 1rem;">
-                            <div class="input-group" style="flex: 1; margin-bottom: 0;">
-                                <label for="web-output-method">Save As:</label>
-                                <select id="web-output-method" class="glass-input">
-                                    <option value="zip">ZIP File (Browser DL)</option>
-                                    <option value="folder">Local Folder</option>
-                                </select>
+            <section id="view-web" class="view-section">
+                <div class="web-downloader-grid">
+                    <!-- Left Side: Regular Web Downloader -->
+                    <div id="web-card-regular" class="web-downloader-panel surface-card active-engine" data-engine="regular">
+                        <div class="panel-header-badge">
+                            <h2>Regular Downloader</h2>
+                            <div class="panel-header-end">
+                                <span class="engine-marker engine-marker-yt">YOUTUBE / WEB</span>
+                                <button class="section-collapse-btn" type="button" aria-expanded="true" aria-label="Minimize Regular Downloader" title="Minimize section" data-section-name="Regular Downloader" data-collapse-target="body-web-regular">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="m18 15-6-6-6 6"/>
+                                    </svg>
+                                </button>
                             </div>
                         </div>
-                        <div class="format-selector" style="display: flex; gap: 1rem;">
-                            <div class="input-group" style="flex: 1; margin-bottom: 0;">
-                                <label for="web-target-format">Format:</label>
-                                <select id="web-target-format" class="glass-input">
-                                    <option value="mp3">MP3</option>
-                                    <option value="flac">FLAC</option>
-                                    <option value="wav">WAV</option>
-                                    <option value="m4a">M4A</option>
-                                </select>
+
+                        <div id="body-web-regular" class="collapsible-body">
+                            <div class="collapsible-inner">
+                                <p class="panel-desc">Paste YouTube, SoundCloud, or direct web audio URLs (one per line).</p>
+                                <textarea id="url-input" class="surface-input url-textarea" placeholder="https://www.youtube.com/watch?v=...&#10;https://soundcloud.com/..."></textarea>
                             </div>
-                            <div class="input-group" style="flex: 1; margin-bottom: 0;">
-                                <label for="web-bitrate">Bitrate:</label>
-                                <select id="web-bitrate" class="glass-input">
-                                    <option value="">Best/Original</option>
-                                    <option value="320k">320 kbps</option>
-                                    <option value="256k">256 kbps</option>
-                                    <option value="192k">192 kbps</option>
-                                    <option value="128k">128 kbps</option>
-                                </select>
+                        </div>
+                    </div>
+
+                    <!-- Right Side: Audiomack Downloader -->
+                    <div id="web-card-audiomack" class="web-downloader-panel surface-card" data-engine="audiomack">
+                        <div class="panel-header-badge">
+                            <h2>Audiomack Downloader</h2>
+                            <div class="panel-header-end">
+                                <span class="engine-marker engine-marker-amk">AUDIOMACK ENGINE</span>
+                                <button class="section-collapse-btn" type="button" aria-expanded="true" aria-label="Minimize Audiomack Downloader" title="Minimize section" data-section-name="Audiomack Downloader" data-collapse-target="body-web-audiomack">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="m18 15-6-6-6 6"/>
+                                    </svg>
+                                </button>
                             </div>
-                            <div class="input-group" style="flex: 1; margin-bottom: 0;">
-                                <label style="font-size: 0.75rem; color: var(--text-muted); display: block; margin-bottom: 0.2rem;">Noise Equalizer:</label>
-                                <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; height: 38px; padding: 0 0.6rem; background: rgba(0,0,0,0.25); border-radius: 8px; border: 1px solid var(--glass-border); user-select: none;">
-                                    <input type="checkbox" id="web-noise-equalizer" class="toggle-switch">
-                                    <span style="font-size: 0.78rem; color: var(--text-main); font-weight: 500;">-25% Vol</span>
+                        </div>
+
+                        <div id="body-web-audiomack" class="collapsible-body">
+                            <div class="collapsible-inner">
+                                <p class="panel-desc">Paste Audiomack song or album links (one per line) to convert and auto-tag metadata.</p>
+                                <textarea id="audiomack-url-input" class="surface-input url-textarea" placeholder="https://audiomack.com/future/song/purple-reign-prod-by-metro-boomin&#10;https://audiomack.com/artist/album/album-name&#10;Artist - Song Title"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- UNIFIED EXPORT SETTINGS DOCK -->
+        <footer id="export-dock" class="export-dock surface-card" aria-label="Export Settings">
+            <div class="dock-header">
+                <div class="dock-title-group">
+                    <span class="dock-heading">Folder &amp; Export Settings</span>
+                    <span id="export-dock-summary" class="dock-summary">ZIP / Keep Original</span>
+                </div>
+                <button class="section-collapse-btn" type="button" aria-expanded="true" aria-label="Minimize Folder and Export Settings" title="Minimize section" data-section-name="Folder and Export Settings" data-collapse-target="body-export-fields">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m18 15-6-6-6 6"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div id="body-export-fields" class="collapsible-body dock-collapsible">
+                <div class="collapsible-inner">
+                    <div class="export-dock-fields">
+                        <div class="dock-field dock-field-name">
+                            <label for="export-output-name">Output Name / Folder</label>
+                            <input type="text" id="export-output-name" class="surface-input" placeholder="Aurora_Processed_Files">
+                        </div>
+
+                        <div class="dock-field dock-field-method">
+                            <label for="export-output-method">Save As</label>
+                            <select id="export-output-method" class="surface-input">
+                                <option value="zip">ZIP File (Browser DL)</option>
+                                <option value="folder">Local Folder</option>
+                            </select>
+                        </div>
+
+                        <div class="dock-field dock-field-format">
+                            <label for="export-target-format">Format</label>
+                            <select id="export-target-format" class="surface-input">
+                                <option value="">Keep Original</option>
+                                <option value="mp3">MP3</option>
+                                <option value="flac">FLAC</option>
+                                <option value="wav">WAV</option>
+                                <option value="m4a">M4A</option>
+                            </select>
+                        </div>
+
+                        <div class="dock-field dock-field-bitrate">
+                            <label for="export-target-bitrate">Bitrate</label>
+                            <select id="export-target-bitrate" class="surface-input">
+                                <option value="">Best / Original</option>
+                                <option value="320k">320 kbps</option>
+                                <option value="256k">256 kbps</option>
+                                <option value="192k">192 kbps</option>
+                                <option value="128k">128 kbps</option>
+                            </select>
+                        </div>
+
+                        <div class="dock-field dock-field-eq">
+                            <span class="dock-label" id="noise-eq-label">Noise Equalizer</span>
+                            <div class="segmented-control" role="radiogroup" aria-labelledby="noise-eq-label">
+                                <label class="segment-option">
+                                    <input type="radio" name="export-noise-eq" value="off" checked>
+                                    <span>Off</span>
+                                </label>
+                                <label class="segment-option">
+                                    <input type="radio" name="export-noise-eq" value="on">
+                                    <span>-25% Vol</span>
                                 </label>
                             </div>
                         </div>
-                        <div style="display: flex; align-items: flex-end;">
-                            <button id="download-urls-btn" class="btn btn-accent glow-effect" style="height: 42px;">
-                                <i class="fa-solid fa-cloud-arrow-down"></i> Download
-                            </button>
-                        </div>
                     </div>
                 </div>
+            </div>
 
-                    </div>
-                </div>
-            </div> <!-- End view-web -->
-
-        </main>
+            <div class="export-dock-action">
+                <button id="primary-action-btn" class="btn btn-primary-cta" type="button">
+                    <span>Process &amp; Convert</span>
+                </button>
+            </div>
+        </footer>
     </div>
 
-    <!-- Web Downloader Descriptive Loading Screen Overlay -->
+    <!-- Apple Liquid Glass Icon-Only Bottom Navigation Bar (Mobile Mode) -->
+    <nav id="mobile-bottom-bar" class="mobile-bottom-bar" aria-label="Primary Navigation">
+        <button class="mobile-nav-btn active" data-target="view-batch" type="button" aria-label="Batch Tagger" title="Batch Tagger">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m12 2 9 4.5-9 4.5L3 6.5 12 2Z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 17.5 9 4.5 9-4.5"/>
+            </svg>
+        </button>
+        <button class="mobile-nav-btn" data-target="view-individual" type="button" aria-label="Individual Tagger" title="Individual Tagger">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r="1.25" fill="currentColor"/>
+            </svg>
+        </button>
+        <button class="mobile-nav-btn" data-target="view-web" type="button" aria-label="Web Downloader" title="Web Downloader">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M2 17l.621 2.485A2 2 0 0 0 4.561 21h14.878a2 2 0 0 0 1.94-1.515L22 17"/>
+            </svg>
+        </button>
+    </nav>
+
+    <!-- Web Downloader Progress Overlay -->
     <div id="web-download-overlay" class="web-dl-overlay hidden">
-        <div class="web-dl-modal glass-card">
+        <div class="web-dl-modal surface-card">
             <div class="web-dl-header">
                 <div class="web-dl-title">
-                    <i id="web-dl-header-icon" class="fa-solid fa-cloud-arrow-down fa-bounce text-accent"></i>
+                    <span id="web-dl-header-icon" class="web-dl-icon" aria-hidden="true"></span>
                     <span id="web-dl-header-title">Downloading Web Media</span>
                 </div>
-                <span id="web-dl-counter" class="badge badge-accent">File 1 of 1</span>
+                <span id="web-dl-counter" class="count-marker">File 1 of 1</span>
             </div>
 
             <div class="web-dl-progress-section">
@@ -455,8 +526,10 @@
             </div>
 
             <div class="web-dl-current-card">
-                <div class="web-dl-current-icon">
-                    <i id="web-dl-spinner-icon" class="fa-solid fa-compact-disc fa-spin text-accent"></i>
+                <div class="web-dl-current-icon" aria-hidden="true">
+                    <svg id="web-dl-spinner-icon" class="spin" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+                    </svg>
                 </div>
                 <div class="web-dl-current-details">
                     <span id="web-dl-current-label" class="web-dl-label">CURRENTLY DOWNLOADING</span>
@@ -468,40 +541,38 @@
             <!-- Error Banner Container -->
             <div id="web-dl-error-box" class="web-dl-error-box hidden">
                 <div class="web-dl-error-header">
-                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
                     <span>Download Errors / Warnings</span>
                 </div>
-                <div id="web-dl-error-list" class="web-dl-error-list">
-                    <!-- Dynamic errors -->
-                </div>
+                <div id="web-dl-error-list" class="web-dl-error-list"></div>
             </div>
 
             <div class="web-dl-queue-container">
                 <div class="web-dl-queue-header">
-                    <span><i class="fa-solid fa-list-check"></i> Download Progress Queue</span>
+                    <span>Download Progress Queue</span>
                 </div>
-                <div id="web-dl-queue-list" class="web-dl-queue-list">
-                    <!-- Dynamic queue items will be inserted here -->
-                </div>
+                <div id="web-dl-queue-list" class="web-dl-queue-list"></div>
             </div>
 
             <div id="web-dl-footer" class="web-dl-footer hidden">
-                <button id="web-dl-close-btn" class="btn btn-secondary" style="margin-left: auto;">
-                    <i class="fa-solid fa-xmark"></i> Dismiss
+                <button id="web-dl-close-btn" class="btn btn-secondary" type="button">
+                    <span>Dismiss</span>
                 </button>
             </div>
         </div>
     </div>
 
     <!-- Notification Toast -->
-    <div id="toast" class="toast hidden">
-        <i class="fa-solid fa-circle-check"></i>
-        <span id="toast-msg">Process completed successfully!</span>
+    <div id="toast" class="toast hidden" role="status" aria-live="polite">
+        <span id="toast-icon" class="toast-icon" aria-hidden="true"></span>
+        <span id="toast-msg">Process completed successfully.</span>
     </div>
 
-    <!-- Global audio file input for native browser folder/file choosing -->
+    <!-- Global audio file input -->
     <input type="file" id="global-audio-file-input" multiple accept=".mp3,.flac,.wav,.m4a" class="hidden">
 
-    <script src="script.js"></script>
+    <script src="script.js?v=5"></script>
 </body>
 </html>

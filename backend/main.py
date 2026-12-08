@@ -4,6 +4,8 @@ from fastapi.responses import JSONResponse, FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import List, Optional, Dict, Any
+import ctypes
+import ctypes.wintypes as wt
 import os
 import shutil
 import tempfile
@@ -23,8 +25,80 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+LAST_ACTIVITY_TS = time.time()
+
+def _get_self_rss_mb() -> float:
+    if sys.platform != "win32":
+        return 0.0
+    try:
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        psapi = ctypes.WinDLL("psapi", use_last_error=True)
+        kernel32.GetCurrentProcess.restype = wt.HANDLE
+
+        class PROCESS_MEMORY_COUNTERS(ctypes.Structure):
+            _fields_ = [
+                ("cb", wt.DWORD),
+                ("PageFaultCount", wt.DWORD),
+                ("PeakWorkingSetSize", ctypes.c_size_t),
+                ("WorkingSetSize", ctypes.c_size_t),
+                ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
+                ("QuotaPagedPoolUsage", ctypes.c_size_t),
+                ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
+                ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+                ("PagefileUsage", ctypes.c_size_t),
+                ("PeakPagefileUsage", ctypes.c_size_t),
+            ]
+
+        psapi.GetProcessMemoryInfo.argtypes = [wt.HANDLE, ctypes.POINTER(PROCESS_MEMORY_COUNTERS), wt.DWORD]
+        psapi.GetProcessMemoryInfo.restype = wt.BOOL
+        pmc = PROCESS_MEMORY_COUNTERS()
+        pmc.cb = ctypes.sizeof(pmc)
+        if psapi.GetProcessMemoryInfo(kernel32.GetCurrentProcess(), ctypes.byref(pmc), pmc.cb):
+            return pmc.WorkingSetSize / (1024 * 1024)
+    except Exception:
+        pass
+    return 0.0
+
+def _safe_remove(path: Optional[str]):
+    if not path:
+        return
+    try:
+        if os.path.isdir(path):
+            shutil.rmtree(path, ignore_errors=True)
+        elif os.path.exists(path):
+            os.remove(path)
+    except Exception:
+        pass
+
+@app.middleware("http")
+async def disable_static_cache(request, call_next):
+    global LAST_ACTIVITY_TS
+    path = request.url.path
+    if path != "/api/status" and not path.startswith("/api/download-progress/"):
+        LAST_ACTIVITY_TS = time.time()
+    response = await call_next(request)
+    if path == "/" or path.endswith((".html", ".css", ".js")):
+        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+        response.headers["Pragma"] = "no-cache"
+        response.headers["Expires"] = "0"
+    return response
+
 TEMP_DIR = os.path.join(tempfile.gettempdir(), "audio_tagger_temp")
 os.makedirs(TEMP_DIR, exist_ok=True)
+
+def _cleanup_old_temp_files(max_age_seconds: int = 7200):
+    now = time.time()
+    try:
+        for entry in os.scandir(TEMP_DIR):
+            try:
+                if now - entry.stat().st_mtime > max_age_seconds:
+                    _safe_remove(entry.path)
+            except Exception:
+                pass
+    except Exception:
+        pass
+
+_cleanup_old_temp_files()
 
 ENV_MODE = os.environ.get("AURORA_ENV", "desktop")
 if "--web" in sys.argv:
@@ -133,7 +207,7 @@ def get_cover_image(path: str):
     return JSONResponse(status_code=404, content={"error": "File not found"})
 
 @app.post("/api/process")
-def process_audio(request: ProcessRequest):
+def process_audio(request: ProcessRequest, background_tasks: BackgroundTasks):
     try:
         if not request.songs:
             return {"status": "error", "message": "No songs provided"}
@@ -227,6 +301,7 @@ def process_audio(request: ProcessRequest):
             os.makedirs(final_out_dir, exist_ok=True)
             for file in os.listdir(output_dir):
                 shutil.move(os.path.join(output_dir, file), os.path.join(final_out_dir, file))
+            _safe_remove(output_dir)
             return JSONResponse({"status": "success", "message": msg})
             
         else:
@@ -241,6 +316,8 @@ def process_audio(request: ProcessRequest):
                         arcname = os.path.relpath(file_path, output_dir)
                         zipf.write(file_path, arcname)
                         
+            _safe_remove(output_dir)
+            background_tasks.add_task(_safe_remove, zip_path)
             return FileResponse(path=zip_path, filename=zip_filename, media_type="application/zip")
             
     except Exception as e:
@@ -256,20 +333,32 @@ class ProcessUrlRequest(BaseModel):
     bitrate: str = ""
     noise_equalizer: bool = False
     task_id: str = ""
+    is_audiomack: bool = False
 
 from .downloader import AudioDownloader
 
 DOWNLOAD_TASKS = {}
 
+def _prune_download_tasks(max_age_seconds: int = 600, max_entries: int = 50):
+    now = time.time()
+    stale = [k for k, v in DOWNLOAD_TASKS.items() if now - v.get("updated_at", now) > max_age_seconds]
+    for k in stale:
+        DOWNLOAD_TASKS.pop(k, None)
+    if len(DOWNLOAD_TASKS) > max_entries:
+        overflow = sorted(DOWNLOAD_TASKS.items(), key=lambda item: item[1].get("updated_at", 0))
+        for k, _ in overflow[: len(DOWNLOAD_TASKS) - max_entries]:
+            DOWNLOAD_TASKS.pop(k, None)
+
 @app.get("/api/download-progress/{task_id}")
 def get_download_progress(task_id: str):
+    _prune_download_tasks()
     task = DOWNLOAD_TASKS.get(task_id)
     if not task:
         return {"status": "not_found"}
     return task
 
 @app.post("/api/download-urls")
-def download_urls(request: ProcessUrlRequest):
+def download_urls(request: ProcessUrlRequest, background_tasks: BackgroundTasks):
     try:
         if not request.urls:
             return {"status": "error", "message": "No URLs provided"}
@@ -281,6 +370,7 @@ def download_urls(request: ProcessUrlRequest):
         
         task_id = request.task_id
         if task_id:
+            _prune_download_tasks()
             file_states = [{"url": u, "title": u, "status": "pending", "percent": 0} for u in valid_urls]
             DOWNLOAD_TASKS[task_id] = {
                 "status": "processing",
@@ -290,6 +380,7 @@ def download_urls(request: ProcessUrlRequest):
                 "current_title": valid_urls[0] if valid_urls else "",
                 "stage": "starting",
                 "percent": 0,
+                "updated_at": time.time(),
                 "file_states": file_states
             }
 
@@ -297,6 +388,7 @@ def download_urls(request: ProcessUrlRequest):
             if not task_id or task_id not in DOWNLOAD_TASKS:
                 return
             t = DOWNLOAD_TASKS[task_id]
+            t["updated_at"] = time.time()
             idx = data.get("index", 1)
             t["current_index"] = idx
             t["total"] = data.get("total", len(valid_urls))
@@ -325,6 +417,7 @@ def download_urls(request: ProcessUrlRequest):
         results, errors = AudioDownloader.download_urls(
             request.urls, fmt, output_dir, request.bitrate,
             reduce_volume=request.noise_equalizer,
+            is_audiomack=request.is_audiomack,
             progress_callback=progress_cb if task_id else None
         )
         
@@ -352,9 +445,11 @@ def download_urls(request: ProcessUrlRequest):
             os.makedirs(final_out_dir, exist_ok=True)
             for file in os.listdir(output_dir):
                 shutil.move(os.path.join(output_dir, file), os.path.join(final_out_dir, file))
+            _safe_remove(output_dir)
             if task_id and task_id in DOWNLOAD_TASKS:
                 DOWNLOAD_TASKS[task_id]["stage"] = "completed"
                 DOWNLOAD_TASKS[task_id]["status"] = "completed"
+                DOWNLOAD_TASKS[task_id]["updated_at"] = time.time()
             return JSONResponse({"status": "success", "message": msg})
             
         else:
@@ -368,9 +463,12 @@ def download_urls(request: ProcessUrlRequest):
                         arcname = os.path.relpath(file_path, output_dir)
                         zipf.write(file_path, arcname)
                         
+            _safe_remove(output_dir)
+            background_tasks.add_task(_safe_remove, zip_path)
             if task_id and task_id in DOWNLOAD_TASKS:
                 DOWNLOAD_TASKS[task_id]["stage"] = "completed"
                 DOWNLOAD_TASKS[task_id]["status"] = "completed"
+                DOWNLOAD_TASKS[task_id]["updated_at"] = time.time()
             return FileResponse(path=zip_path, filename=zip_filename, media_type="application/zip")
             
     except Exception as e:
@@ -383,7 +481,12 @@ def download_urls(request: ProcessUrlRequest):
 
 @app.get("/api/status")
 def get_status():
-    return {"status": "online", "environment": ENV_MODE}
+    return {
+        "status": "online",
+        "environment": ENV_MODE,
+        "idle_seconds": round(max(0.0, time.time() - LAST_ACTIVITY_TS), 1),
+        "memory_mb": round(_get_self_rss_mb(), 1),
+    }
 
 # Mount frontend
 import pathlib

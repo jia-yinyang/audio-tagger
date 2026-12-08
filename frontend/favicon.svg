@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#000000"/>
+  <!-- Classic hang tag silhouette (white) with punched eyelet hole -->
+  <path fill="#ffffff" fill-rule="evenodd" d="M14 14h16.5a4 4 0 0 1 2.83 1.17l17.5 17.5a4 4 0 0 1 0 5.66l-12.5 12.5a4 4 0 0 1-5.66 0l-17.5-17.5A4 4 0 0 1 14 30.5V14zm9.5 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/>
+</svg>
